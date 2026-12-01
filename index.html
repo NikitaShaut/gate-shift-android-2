@@ -1271,20 +1271,28 @@
                     COLORS[gate.color]
                 );
 
-                if (
-                    gate.side === 'left' ||
-                    gate.side === 'right'
-                ) {
+                const gateSize = gate.span === 2
+    ? 'calc((100% - 25px) / 3 + 5px)'
+    : 'calc((100% - 25px) / 6)';
 
-                    element.style.top =
-                        `calc(${gate.pos} * (100% - 25px) / 6 + ${gate.pos * 5}px)`;
+if (
+    gate.side === 'left' ||
+    gate.side === 'right'
+) {
 
-                } else {
+    element.style.height = gateSize;
 
-                    element.style.left =
-                        `calc(${gate.pos} * (100% - 25px) / 6 + ${gate.pos * 5}px)`;
+    element.style.top =
+        `calc(${gate.pos} * (100% - 25px) / 6 + ${gate.pos * 5}px)`;
 
-                }
+} else {
+
+    element.style.width = gateSize;
+
+    element.style.left =
+        `calc(${gate.pos} * (100% - 25px) / 6 + ${gate.pos * 5}px)`;
+
+}
 
                 $('gates').appendChild(element);
 
