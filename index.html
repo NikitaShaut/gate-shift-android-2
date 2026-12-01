@@ -1192,11 +1192,27 @@
                 h: block[4]
             }));
 
-            gates = data.gates.map(gate => ({
-                color: gate[0],
-                side: gate[1],
-                pos: gate[2]
-            }));
+            gates = data.gates.map(gate => {
+
+    const sourceBlock = data.blocks.find(block => {
+        return block[0] === gate[0];
+    });
+
+    const span = (
+        gate[1] === 'left' ||
+        gate[1] === 'right'
+    )
+        ? sourceBlock[4]
+        : sourceBlock[3];
+
+    return {
+        color: gate[0],
+        side: gate[1],
+        pos: gate[2],
+        span: span
+    };
+
+});
 
             moves = 0;
             drag = null;
