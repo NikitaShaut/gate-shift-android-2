@@ -1,1 +1,1896 @@
 
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    >
+    <meta name="theme-color" content="#f5ead7">
+
+    <title>GATE SHIFT</title>
+
+    <style>
+        /* ========================================
+           1. ЦВЕТА И ОСНОВНЫЕ НАСТРОЙКИ
+        ======================================== */
+
+        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;600;700;800;900&family=Outfit:wght@500;600;700;800;900&display=swap');
+
+        :root {
+            --paper: #f5ead7;
+            --ink: #29352f;
+            --muted: #7c887b;
+
+            --orange: #f17b50;
+            --teal: #53b9a5;
+            --yellow: #f3c75e;
+            --blue: #6c9ed6;
+            --pink: #d98eb1;
+            --green: #83b77c;
+        }
+
+
+        /* ========================================
+           2. СБРОС СТИЛЕЙ
+        ======================================== */
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            margin: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            color: var(--ink);
+
+            background:
+                radial-gradient(
+                    ellipse at 12% 15%,
+                    #fff5df 0,
+                    transparent 35%
+                ),
+                radial-gradient(
+                    ellipse at 90% 85%,
+                    #dce8d3 0,
+                    transparent 38%
+                ),
+                #f5ead7;
+
+            touch-action: pan-y;
+        }
+
+        button {
+            font: inherit;
+            border: 0;
+            cursor: pointer;
+            color: inherit;
+        }
+
+
+        /* ========================================
+           3. ОСНОВНОЙ КОНТЕЙНЕР
+        ======================================== */
+
+        #app {
+            position: relative;
+            height: 100%;
+            min-height: 100%;
+            overflow: hidden;
+        }
+
+        .texture {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            opacity: 0.22;
+
+            background-image:
+                radial-gradient(
+                    #9b8a6b 0.65px,
+                    transparent 0.65px
+                );
+
+            background-size: 13px 13px;
+        }
+
+        .screen {
+            position: absolute;
+            inset: 0;
+
+            display: none;
+            flex-direction: column;
+
+            overflow: auto;
+
+            padding:
+                22px
+                18px
+                calc(25px + env(safe-area-inset-bottom));
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+
+        /* ========================================
+           4. ОБЩИЕ ЭЛЕМЕНТЫ ИНТЕРФЕЙСА
+        ======================================== */
+
+        .topline {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .brand {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 900;
+            font-size: 19px;
+            letter-spacing: 1.5px;
+        }
+
+        .brand span {
+            color: var(--orange);
+        }
+
+        .pill {
+            padding: 9px 13px;
+
+            background: #fff8e9;
+            border: 1px solid #e8dcc5;
+            border-radius: 30px;
+
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .primary {
+            width: 100%;
+            padding: 17px 20px;
+
+            border-radius: 17px;
+
+            background: var(--ink);
+            color: #fff8e9;
+
+            font-weight: 900;
+            font-size: 15px;
+
+            box-shadow: 0 6px 0 #17211d;
+
+            transition: 0.12s;
+        }
+
+        .primary:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #17211d;
+        }
+
+        .secondary {
+            padding: 13px 17px;
+
+            background: #fff8e9;
+            border: 1px solid #e8dcc5;
+            border-radius: 14px;
+
+            font-weight: 800;
+        }
+
+        .eyebrow {
+            color: #9a8d75;
+
+            font-size: 11px;
+            font-weight: 900;
+            letter-spacing: 2.4px;
+            text-transform: uppercase;
+        }
+
+
+        /* ========================================
+           5. ГЛАВНОЕ МЕНЮ
+        ======================================== */
+
+        .hero {
+            position: relative;
+            margin: auto 0;
+            padding: 28px 0;
+        }
+
+        h1 {
+            margin: 17px 0 16px;
+
+            font-family: 'Outfit', sans-serif;
+            font-size: clamp(54px, 13vw, 88px);
+            font-weight: 900;
+
+            line-height: 0.86;
+            letter-spacing: -4px;
+        }
+
+        h1 .shift {
+            color: var(--orange);
+        }
+
+        .subtitle {
+            max-width: 290px;
+
+            color: #788176;
+
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        .art {
+            position: relative;
+            height: 210px;
+            margin: 18px 0 28px;
+        }
+
+        .art-floor {
+            position: absolute;
+
+            left: 8%;
+            right: 8%;
+            bottom: 16px;
+
+            height: 70px;
+
+            background: #dfd2b9;
+            border-radius: 50%;
+
+            transform: rotate(-7deg);
+
+            box-shadow: 0 12px 0 #c9b99d;
+        }
+
+        .art-block {
+            position: absolute;
+
+            width: 72px;
+            height: 72px;
+
+            border-radius: 19px;
+
+            box-shadow:
+                inset -7px -8px 0 #00000012,
+                0 13px 18px #9a806333;
+
+            transform: rotate(-9deg);
+        }
+
+        .art-block::after {
+            content: "";
+
+            position: absolute;
+            inset: 12px;
+
+            border: 3px solid #ffffff8a;
+            border-radius: 11px;
+        }
+
+        .art-a {
+            left: 20%;
+            top: 58px;
+
+            background: var(--orange);
+            transform: rotate(-12deg);
+        }
+
+        .art-b {
+            left: 47%;
+            top: 25px;
+
+            width: 84px;
+            height: 84px;
+
+            background: var(--teal);
+            transform: rotate(9deg);
+        }
+
+        .art-c {
+            right: 13%;
+            top: 75px;
+
+            width: 57px;
+            height: 57px;
+
+            background: var(--yellow);
+            transform: rotate(17deg);
+        }
+
+        .portal {
+            position: absolute;
+
+            right: 13%;
+            top: 0;
+
+            width: 65px;
+            height: 100px;
+
+            border: 9px solid var(--blue);
+            border-bottom: 0;
+
+            border-radius: 45px 45px 0 0;
+
+            transform: rotate(12deg);
+            opacity: 0.85;
+        }
+
+        .home-bottom {
+            display: flex;
+            justify-content: space-between;
+
+            color: #9b927f;
+
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+
+
+        /* ========================================
+           6. ВЫБОР УРОВНЕЙ
+        ======================================== */
+
+        .section-title {
+            margin: 25px 0 5px;
+
+            font-family: 'Outfit', sans-serif;
+            font-size: 31px;
+            letter-spacing: -1px;
+        }
+
+        .section-sub {
+            margin-bottom: 20px;
+
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .level-map {
+            position: relative;
+
+            min-height: 360px;
+            padding: 20px 14px;
+
+            overflow: hidden;
+
+            background: #e8dfcb;
+            border-radius: 27px;
+        }
+
+        .level-map::before {
+            content: "";
+
+            position: absolute;
+            inset: 0;
+
+            opacity: 0.5;
+
+            background:
+                radial-gradient(
+                    #b8a98d 1px,
+                    transparent 1px
+                );
+
+            background-size: 16px 16px;
+        }
+
+        .levels {
+            position: relative;
+
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+
+            gap: 17px 10px;
+        }
+
+        .level {
+            aspect-ratio: 1;
+
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+
+            background: #fff8e9;
+            border: 2px solid #d6cbb6;
+            border-radius: 17px;
+
+            font-weight: 900;
+
+            box-shadow: 0 4px 0 #c9bda7;
+        }
+
+        .level small {
+            margin-top: 3px;
+
+            color: #a49a87;
+            font-size: 9px;
+        }
+
+        .level.open {
+            background: #fff;
+            border-color: #fff;
+        }
+
+        .level.current {
+            background: var(--orange);
+            color: white;
+
+            border-color: #e66c43;
+
+            transform: translateY(-3px);
+
+            box-shadow: 0 7px 0 #c45b39;
+        }
+
+        .level.done {
+            background: var(--teal);
+            color: white;
+
+            border-color: #43a58f;
+        }
+
+        .level.locked {
+            opacity: 0.52;
+        }
+
+        .level-note {
+            margin-top: 15px;
+
+            color: #7f806f;
+            font-size: 12px;
+        }
+
+
+        /* ========================================
+           7. ИГРОВОЙ ЭКРАН
+        ======================================== */
+
+        .game-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .game-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 23px;
+            font-weight: 900;
+        }
+
+        .game-tools {
+            display: flex;
+            gap: 8px;
+        }
+
+        .tool {
+            padding: 10px 12px;
+
+            background: #fff8e9;
+            border: 1px solid #e8dcc5;
+            border-radius: 12px;
+
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .progress-line {
+            height: 7px;
+            margin: 18px 0 20px;
+
+            overflow: hidden;
+
+            background: #e6dbc5;
+            border-radius: 20px;
+        }
+
+        .progress-fill {
+            width: 0;
+            height: 100%;
+
+            background: var(--teal);
+            border-radius: 20px;
+
+            transition: width 0.25s;
+        }
+
+        .instruction {
+            margin: 0 0 15px;
+
+            color: #788176;
+            font-size: 13px;
+            text-align: center;
+        }
+
+
+        /* ========================================
+           8. ИГРОВОЕ ПОЛЕ
+        ======================================== */
+
+        .board-wrap {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            min-height: 260px;
+
+            margin: auto 0;
+        }
+
+        .board {
+            position: relative;
+
+            width: min(88vw, 430px);
+            aspect-ratio: 1;
+
+            padding: 12px;
+
+            background: #d8cbb2;
+            border-radius: 24px;
+
+            box-shadow:
+                inset 0 3px 8px #8e7c5c44,
+                0 12px 0 #c5b594,
+                0 20px 30px #9c8b6a30;
+        }
+
+        .grid,
+        .blocks {
+            position: absolute;
+            inset: 12px;
+
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            grid-template-rows: repeat(6, 1fr);
+
+            gap: 5px;
+        }
+
+        .cell {
+            background: #f1e7d5;
+            border-radius: 7px;
+
+            box-shadow: inset 0 2px 3px #b5a68b35;
+        }
+
+        .gates {
+            position: absolute;
+            inset: 12px;
+
+            pointer-events: none;
+        }
+
+        .gate {
+            position: absolute;
+
+            width: 12px;
+            height: calc((100% - 25px) / 6);
+
+            background: var(--gate);
+            border-radius: 8px;
+
+            box-shadow: 0 0 0 3px #ffffff80;
+        }
+
+        .gate.left {
+            left: -9px;
+        }
+
+        .gate.right {
+            right: -9px;
+        }
+
+        .gate.top {
+            top: -9px;
+
+            width: calc((100% - 25px) / 6);
+            height: 12px;
+        }
+
+        .gate.bottom {
+            bottom: -9px;
+
+            width: calc((100% - 25px) / 6);
+            height: 12px;
+        }
+
+        .blocks {
+            pointer-events: none;
+        }
+
+        .block {
+            position: relative;
+
+            z-index: 2;
+
+            pointer-events: auto;
+            touch-action: none;
+
+            border-radius: 11px;
+
+            box-shadow:
+                inset -5px -6px 0 #00000016,
+                inset 3px 3px 0 #ffffff66,
+                0 5px 8px #77654b45;
+
+            cursor: grab;
+        }
+
+        .block::after {
+            content: "";
+
+            position: absolute;
+            inset: 23%;
+
+            border: 2px solid #ffffff91;
+            border-radius: 7px;
+        }
+
+        .block.dragging {
+            z-index: 5;
+
+            filter: brightness(1.08);
+
+            box-shadow:
+                0 13px 20px #65533b55,
+                inset -5px -6px 0 #00000016;
+        }
+
+        .block .dot {
+            position: absolute;
+
+            top: 8px;
+            right: 9px;
+
+            width: 7px;
+            height: 7px;
+
+            background: #ffffffa8;
+            border-radius: 50%;
+        }
+
+        .game-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            margin-top: 18px;
+
+            color: #7c887b;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .moves {
+            padding: 10px 13px;
+
+            background: #fff8e9;
+            border-radius: 12px;
+        }
+
+
+        /* ========================================
+           9. ОКНО ЗАВЕРШЕНИЯ УРОВНЯ
+        ======================================== */
+
+        .modal {
+            position: absolute;
+            inset: 0;
+
+            z-index: 20;
+
+            display: none;
+            align-items: center;
+            justify-content: center;
+
+            padding: 25px;
+
+            background: #29352f77;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-card {
+            width: 100%;
+            max-width: 340px;
+
+            padding: 28px 23px;
+
+            background: var(--paper);
+            border-radius: 25px;
+
+            text-align: center;
+
+            box-shadow: 0 20px 60px #26352c55;
+        }
+
+        .modal-card h2 {
+            margin: 5px 0 8px;
+
+            font-family: 'Outfit', sans-serif;
+            font-size: 32px;
+        }
+
+        .modal-card p {
+            margin: 0 0 20px;
+
+            color: #788176;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .modal-actions {
+            display: grid;
+            gap: 10px;
+        }
+
+
+        /* ========================================
+           10. АДАПТАЦИЯ ПОД РАЗНЫЕ ЭКРАНЫ
+        ======================================== */
+
+        @media (min-width: 700px) {
+            .screen {
+                padding: 30px 7vw;
+            }
+
+            .home-layout {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                align-items: center;
+                gap: 35px;
+
+                width: min(900px, 100%);
+                margin: auto;
+            }
+
+            .art {
+                height: 270px;
+            }
+
+            .board {
+                width: min(55vh, 480px);
+            }
+
+            .game-layout {
+                width: min(900px, 100%);
+                margin: auto;
+            }
+        }
+
+        @media (max-height: 700px) {
+            .hero {
+                margin: 12px 0;
+                padding: 8px 0;
+            }
+
+            .art {
+                height: 145px;
+                margin: 10px 0 18px;
+            }
+
+            .art-block {
+                transform: scale(0.8) rotate(-9deg);
+            }
+
+            h1 {
+                margin: 12px 0;
+                font-size: 55px;
+            }
+
+            .board {
+                width: min(78vw, 55vh, 390px);
+            }
+
+            .board-wrap {
+                min-height: 0;
+            }
+        }
+    </style>
+</head>
+
+
+<body>
+
+    <!-- ========================================
+         ОСНОВНОЕ ПРИЛОЖЕНИЕ
+    ======================================== -->
+
+    <div id="app">
+
+        <div class="texture"></div>
+
+
+        <!-- ====================================
+             ГЛАВНОЕ МЕНЮ
+        ===================================== -->
+
+        <section class="screen active" id="home">
+
+            <div class="topline">
+
+                <div class="brand">
+                    GATE <span>SHIFT</span>
+                </div>
+
+                <div class="pill">
+                    PUZZLE · 01
+                </div>
+
+            </div>
+
+
+            <div class="home-layout">
+
+                <div class="hero">
+
+                    <div class="eyebrow">
+                        A little shift changes everything
+                    </div>
+
+                    <h1>
+                        GATE<br>
+                        <span class="shift">SHIFT.</span>
+                    </h1>
+
+                    <div class="subtitle">
+                        Найди путь для каждого блока.
+                        Совмести цвета. Открой выход.
+                    </div>
+
+                </div>
+
+
+                <div>
+
+                    <div class="art">
+
+                        <div class="art-floor"></div>
+                        <div class="portal"></div>
+
+                        <div class="art-block art-a"></div>
+                        <div class="art-block art-b"></div>
+                        <div class="art-block art-c"></div>
+
+                    </div>
+
+
+                    <button class="primary" id="playBtn">
+                        НАЧАТЬ ИГРУ ↗
+                    </button>
+
+                    <div style="height: 12px;"></div>
+
+                    <button
+                        class="secondary"
+                        style="width: 100%;"
+                        id="levelsBtn"
+                    >
+                        ВЫБРАТЬ УРОВЕНЬ
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <div class="home-bottom">
+
+                <span>THINK · MOVE · ESCAPE</span>
+
+                <span id="homeProgress">
+                    0 / 10
+                </span>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- ====================================
+             ВЫБОР УРОВНЕЙ
+        ===================================== -->
+
+        <section class="screen" id="levelsScreen">
+
+            <div class="topline">
+
+                <button class="secondary" id="backHome">
+                    ← НАЗАД
+                </button>
+
+                <div class="brand">
+                    GATE <span>SHIFT</span>
+                </div>
+
+            </div>
+
+
+            <div class="section-title">
+                Твой маршрут
+            </div>
+
+            <div class="section-sub">
+                Каждый уровень открывает следующий.
+            </div>
+
+
+            <div class="level-map">
+
+                <div class="levels" id="levels"></div>
+
+            </div>
+
+
+            <div class="level-note">
+                Собирай маршруты. Ищи правильную последовательность.
+            </div>
+
+        </section>
+
+
+
+        <!-- ====================================
+             ИГРОВОЙ ЭКРАН
+        ===================================== -->
+
+        <section class="screen" id="game">
+
+            <div class="game-head">
+
+                <div>
+
+                    <div class="eyebrow">
+                        GATE SHIFT
+                    </div>
+
+                    <div class="game-title" id="levelTitle">
+                        Уровень 01
+                    </div>
+
+                </div>
+
+
+                <div class="game-tools">
+
+                    <button class="tool" id="restart">
+                        ↻ СБРОС
+                    </button>
+
+                    <button class="tool" id="exitGame">
+                        ✕
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <div class="progress-line">
+
+                <div class="progress-fill" id="progressFill"></div>
+
+            </div>
+
+
+            <p class="instruction" id="instruction">
+                Перетащи блок к выходу его цвета
+            </p>
+
+
+            <div class="board-wrap">
+
+                <div class="board" id="board">
+
+                    <div class="grid" id="grid"></div>
+
+                    <div class="gates" id="gates"></div>
+
+                    <div class="blocks" id="blocks"></div>
+
+                </div>
+
+            </div>
+
+
+            <div class="game-footer">
+
+                <span id="remaining">
+                    Осталось блоков: 1
+                </span>
+
+                <span class="moves">
+                    ХОДЫ: <b id="moveCount">0</b>
+                </span>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- ====================================
+             ОКНО ЗАВЕРШЕНИЯ УРОВНЯ
+        ===================================== -->
+
+        <div class="modal" id="modal">
+
+            <div class="modal-card">
+
+                <div class="eyebrow" id="modalEyebrow">
+                    LEVEL COMPLETE
+                </div>
+
+                <h2 id="modalTitle">
+                    Отлично!
+                </h2>
+
+                <p id="modalText">
+                    Все блоки нашли свои выходы.
+                </p>
+
+
+                <div class="modal-actions">
+
+                    <button class="primary" id="modalNext">
+                        СЛЕДУЮЩИЙ УРОВЕНЬ ↗
+                    </button>
+
+                    <button class="secondary" id="modalMap">
+                        К СПИСКУ УРОВНЕЙ
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- ========================================
+         JAVASCRIPT
+    ======================================== -->
+
+    <script>
+
+        /* ========================================
+           1. ЦВЕТА И ДАННЫЕ УРОВНЕЙ
+        ======================================== */
+
+        const COLORS = {
+            coral: '#f17b50',
+            teal: '#53b9a5',
+            yellow: '#f3c75e',
+            blue: '#6c9ed6',
+            pink: '#d98eb1',
+            green: '#83b77c'
+        };
+
+
+        const LEVELS = [
+
+            {
+                name: 'Первый шаг',
+                hint: 'Перетащи оранжевый блок к оранжевому выходу.',
+
+                blocks: [
+                    ['coral', 2, 2, 1, 1]
+                ],
+
+                gates: [
+                    ['coral', 'right', 2]
+                ]
+            },
+
+            {
+                name: 'Два направления',
+                hint: 'Каждый блок должен найти выход своего цвета.',
+
+                blocks: [
+                    ['teal', 1, 1, 1, 1],
+                    ['coral', 3, 3, 1, 1]
+                ],
+
+                gates: [
+                    ['teal', 'left', 1],
+                    ['coral', 'right', 3]
+                ]
+            },
+
+            {
+                name: 'Встречный путь',
+                hint: 'Освободи путь для обоих блоков.',
+
+                blocks: [
+                    ['yellow', 1, 2, 1, 1],
+                    ['blue', 3, 3, 1, 1]
+                ],
+
+                gates: [
+                    ['yellow', 'top', 1],
+                    ['blue', 'bottom', 3]
+                ]
+            },
+
+            {
+                name: 'Узкий проход',
+                hint: 'Большой блок занимает две клетки.',
+
+                blocks: [
+                    ['coral', 1, 2, 2, 1],
+                    ['teal', 4, 4, 1, 1]
+                ],
+
+                gates: [
+                    ['coral', 'right', 2],
+                    ['teal', 'bottom', 4]
+                ]
+            },
+
+            {
+                name: 'Перекрёсток',
+                hint: 'Выбирай последовательность выхода.',
+
+                blocks: [
+                    ['blue', 0, 1, 1, 1],
+                    ['yellow', 3, 2, 1, 1],
+                    ['pink', 4, 4, 1, 1]
+                ],
+
+                gates: [
+                    ['blue', 'left', 1],
+                    ['yellow', 'top', 3],
+                    ['pink', 'bottom', 4]
+                ]
+            },
+
+            {
+                name: 'Длинный маршрут',
+                hint: 'Длинные блоки требуют больше пространства.',
+
+                blocks: [
+                    ['teal', 1, 1, 2, 1],
+                    ['coral', 3, 3, 1, 2]
+                ],
+
+                gates: [
+                    ['teal', 'right', 1],
+                    ['coral', 'bottom', 3]
+                ]
+            },
+
+            {
+                name: 'Три цвета',
+                hint: 'Не заблокируй выход соседнему блоку.',
+
+                blocks: [
+                    ['yellow', 0, 0, 1, 1],
+                    ['blue', 2, 2, 1, 1],
+                    ['coral', 4, 4, 1, 1]
+                ],
+
+                gates: [
+                    ['yellow', 'left', 0],
+                    ['blue', 'right', 2],
+                    ['coral', 'bottom', 4]
+                ]
+            },
+
+            {
+                name: 'Крупный объект',
+                hint: 'Квадратный блок занимает четыре клетки.',
+
+                blocks: [
+                    ['pink', 1, 1, 2, 2],
+                    ['teal', 4, 4, 1, 1]
+                ],
+
+                gates: [
+                    ['pink', 'right', 1],
+                    ['teal', 'bottom', 4]
+                ]
+            },
+
+            {
+                name: 'Сложный выбор',
+                hint: 'Найди порядок, который не перекроет маршруты.',
+
+                blocks: [
+                    ['coral', 0, 2, 1, 1],
+                    ['teal', 2, 0, 1, 1],
+                    ['yellow', 4, 4, 1, 1],
+                    ['blue', 3, 2, 1, 1]
+                ],
+
+                gates: [
+                    ['coral', 'left', 2],
+                    ['teal', 'top', 2],
+                    ['yellow', 'bottom', 4],
+                    ['blue', 'right', 2]
+                ]
+            },
+
+            {
+                name: 'Финальный сдвиг',
+                hint: 'Используй свободное пространство с умом.',
+
+                blocks: [
+                    ['green', 0, 0, 1, 2],
+                    ['coral', 2, 2, 2, 1],
+                    ['blue', 4, 4, 1, 1],
+                    ['yellow', 1, 4, 1, 1]
+                ],
+
+                gates: [
+                    ['green', 'left', 0],
+                    ['coral', 'right', 2],
+                    ['blue', 'bottom', 4],
+                    ['yellow', 'bottom', 1]
+                ]
+            }
+
+        ];
+
+
+        /* ========================================
+           2. ПЕРЕМЕННЫЕ ИГРЫ
+        ======================================== */
+
+        const $ = id => document.getElementById(id);
+
+        let unlocked = Math.max(
+            1,
+            Number(localStorage.getItem('gateShiftUnlocked') || 1)
+        );
+
+        let level = 1;
+
+        let blocks = [];
+        let gates = [];
+
+        let moves = 0;
+        let drag = null;
+
+
+        /* ========================================
+           3. ПЕРЕКЛЮЧЕНИЕ ЭКРАНОВ
+        ======================================== */
+
+        function show(id) {
+
+            document
+                .querySelectorAll('.screen')
+                .forEach(screen => {
+                    screen.classList.remove('active');
+                });
+
+            $(id).classList.add('active');
+
+            $('modal').classList.remove('show');
+        }
+
+
+        function updateHome() {
+
+            $('homeProgress').textContent =
+                (unlocked - 1) + ' / ' + LEVELS.length;
+
+        }
+
+
+        /* ========================================
+           4. КАРТА УРОВНЕЙ
+        ======================================== */
+
+        function drawLevels() {
+
+            $('levels').innerHTML = '';
+
+            LEVELS.forEach((item, index) => {
+
+                const number = index + 1;
+
+                const element = document.createElement('button');
+
+                element.className = 'level ' + (
+                    number < unlocked
+                        ? 'done'
+                        : number === unlocked
+                            ? 'current'
+                            : 'locked'
+                );
+
+                element.innerHTML = `
+                    ${
+                        number < unlocked
+                            ? '✓'
+                            : number <= unlocked
+                                ? number
+                                : '🔒'
+                    }
+
+                    <small>
+                        ${String(number).padStart(2, '0')}
+                    </small>
+                `;
+
+                element.disabled = number > unlocked;
+
+                element.onclick = () => {
+                    startLevel(number);
+                };
+
+                $('levels').appendChild(element);
+
+            });
+
+        }
+
+
+        /* ========================================
+           5. ЗАПУСК УРОВНЯ
+        ======================================== */
+
+        function startLevel(number) {
+
+            level = number;
+
+            const data = LEVELS[number - 1];
+
+            blocks = data.blocks.map((block, index) => ({
+
+                id: index,
+
+                color: block[0],
+
+                x: block[1],
+                y: block[2],
+
+                w: block[3],
+                h: block[4]
+
+            }));
+
+            gates = data.gates.map(gate => ({
+
+                color: gate[0],
+                side: gate[1],
+                pos: gate[2]
+
+            }));
+
+            moves = 0;
+            drag = null;
+
+            show('game');
+
+            render();
+
+        }
+
+
+        /* ========================================
+           6. ОТРИСОВКА ИГРОВОГО ПОЛЯ
+        ======================================== */
+
+        function render() {
+
+            const grid = $('grid');
+
+            grid.innerHTML = '';
+
+            for (let index = 0; index < 36; index++) {
+
+                const cell = document.createElement('div');
+
+                cell.className = 'cell';
+
+                grid.appendChild(cell);
+
+            }
+
+
+            $('levelTitle').textContent =
+                'Уровень ' + String(level).padStart(2, '0');
+
+            $('instruction').textContent =
+                LEVELS[level - 1].hint;
+
+            $('moveCount').textContent = moves;
+
+            $('remaining').textContent =
+                'Осталось блоков: ' + blocks.length;
+
+
+            const totalBlocks = LEVELS[level - 1].blocks.length;
+
+            const completedBlocks = totalBlocks - blocks.length;
+
+            $('progressFill').style.width =
+                (completedBlocks / totalBlocks * 100) + '%';
+
+
+            /* Выходы */
+
+            $('gates').innerHTML = '';
+
+            gates.forEach(gate => {
+
+                const element = document.createElement('div');
+
+                element.className = 'gate ' + gate.side;
+
+                element.style.setProperty(
+                    '--gate',
+                    COLORS[gate.color]
+                );
+
+                if (
+                    gate.side === 'left' ||
+                    gate.side === 'right'
+                ) {
+
+                    element.style.top =
+                        `calc(${gate.pos} * (100% - 25px) / 6 + ${gate.pos * 5}px)`;
+
+                } else {
+
+                    element.style.left =
+                        `calc(${gate.pos} * (100% - 25px) / 6 + ${gate.pos * 5}px)`;
+
+                }
+
+                $('gates').appendChild(element);
+
+            });
+
+
+            /* Блоки */
+
+            const holder = $('blocks');
+
+            holder.innerHTML = '';
+
+            blocks.forEach(block => {
+
+                const element = document.createElement('div');
+
+                element.className = 'block';
+
+                element.dataset.id = block.id;
+
+                element.style.background = COLORS[block.color];
+
+                element.style.gridColumn =
+                    `${block.x + 1} / span ${block.w}`;
+
+                element.style.gridRow =
+                    `${block.y + 1} / span ${block.h}`;
+
+                element.innerHTML = '<span class="dot"></span>';
+
+                element.addEventListener(
+                    'pointerdown',
+                    beginDrag
+                );
+
+                holder.appendChild(element);
+
+            });
+
+        }
+
+
+        /* ========================================
+           7. ПРОВЕРКА ЗАНЯТЫХ КЛЕТОК
+        ======================================== */
+
+        function occupied(x, y, width, height, ignore) {
+
+            if (
+                x < 0 ||
+                y < 0 ||
+                x + width > 6 ||
+                y + height > 6
+            ) {
+                return true;
+            }
+
+            return blocks.some(block => {
+
+                if (block.id === ignore) {
+                    return false;
+                }
+
+                return (
+                    x < block.x + block.w &&
+                    x + width > block.x &&
+                    y < block.y + block.h &&
+                    y + height > block.y
+                );
+
+            });
+
+        }
+
+
+        /* ========================================
+           8. ПЕРЕТАСКИВАНИЕ БЛОКОВ
+        ======================================== */
+
+        function beginDrag(event) {
+
+            if (drag) {
+                return;
+            }
+
+            const element = event.currentTarget;
+
+            const block = blocks.find(item => {
+                return item.id === Number(element.dataset.id);
+            });
+
+            drag = {
+
+                id: block.id,
+
+                startX: event.clientX,
+                startY: event.clientY,
+
+                origX: block.x,
+                origY: block.y,
+
+                el: element
+
+            };
+
+            element.classList.add('dragging');
+
+            element.setPointerCapture(event.pointerId);
+
+            element.addEventListener(
+                'pointermove',
+                moveDrag
+            );
+
+            element.addEventListener(
+                'pointerup',
+                endDrag,
+                { once: true }
+            );
+
+            element.addEventListener(
+                'pointercancel',
+                endDrag,
+                { once: true }
+            );
+
+        }
+
+
+        function moveDrag(event) {
+
+            if (!drag) {
+                return;
+            }
+
+            const board = $('board').getBoundingClientRect();
+
+            const inner = board.width - 24;
+
+            const gap = 5;
+
+            const unit = (inner - gap * 5) / 6;
+
+            const dx = event.clientX - drag.startX;
+            const dy = event.clientY - drag.startY;
+
+            const block = blocks.find(item => {
+                return item.id === drag.id;
+            });
+
+            const nextX = Math.max(
+                0,
+                Math.min(
+                    6 - block.w,
+                    Math.round(
+                        drag.origX + dx / (unit + gap)
+                    )
+                )
+            );
+
+            const nextY = Math.max(
+                0,
+                Math.min(
+                    6 - block.h,
+                    Math.round(
+                        drag.origY + dy / (unit + gap)
+                    )
+                )
+            );
+
+            if (
+                !occupied(
+                    nextX,
+                    nextY,
+                    block.w,
+                    block.h,
+                    block.id
+                )
+            ) {
+
+                block.x = nextX;
+                block.y = nextY;
+
+                drag.el.style.gridColumn =
+                    `${nextX + 1} / span ${block.w}`;
+
+                drag.el.style.gridRow =
+                    `${nextY + 1} / span ${block.h}`;
+
+            }
+
+        }
+
+
+        /* ========================================
+           9. ЗАВЕРШЕНИЕ ПЕРЕТАСКИВАНИЯ
+        ======================================== */
+
+        function endDrag(event) {
+
+            if (!drag) {
+                return;
+            }
+
+            const currentDrag = drag;
+
+            const block = blocks.find(item => {
+                return item.id === currentDrag.id;
+            });
+
+            currentDrag.el.classList.remove('dragging');
+
+            const rect = $('board').getBoundingClientRect();
+
+            const edge = 30;
+
+            let side = null;
+
+            if (event.clientX < rect.left + edge) {
+
+                side = 'left';
+
+            } else if (event.clientX > rect.right - edge) {
+
+                side = 'right';
+
+            } else if (event.clientY < rect.top + edge) {
+
+                side = 'top';
+
+            } else if (event.clientY > rect.bottom - edge) {
+
+                side = 'bottom';
+
+            }
+
+
+            const gate = gates.find(item => {
+
+                return (
+                    item.color === block.color &&
+                    item.side === side &&
+                    gateAlign(item, block)
+                );
+
+            });
+
+
+            if (gate) {
+
+                blocks = blocks.filter(item => {
+                    return item.id !== block.id;
+                });
+
+                moves++;
+
+                drag = null;
+
+                if (blocks.length === 0) {
+
+                    render();
+
+                    completeLevel();
+
+                } else {
+
+                    render();
+
+                }
+
+                return;
+
+            }
+
+
+            if (
+                block.x !== currentDrag.origX ||
+                block.y !== currentDrag.origY
+            ) {
+
+                moves++;
+
+            }
+
+            drag = null;
+
+            render();
+
+        }
+
+
+        /* ========================================
+           10. СОВПАДЕНИЕ БЛОКА И ВЫХОДА
+        ======================================== */
+
+        function gateAlign(gate, block) {
+
+            if (
+                gate.side === 'left' ||
+                gate.side === 'right'
+            ) {
+
+                return (
+                    gate.pos >= block.y &&
+                    gate.pos < block.y + block.h
+                );
+
+            }
+
+            return (
+                gate.pos >= block.x &&
+                gate.pos < block.x + block.w
+            );
+
+        }
+
+
+        /* ========================================
+           11. ЗАВЕРШЕНИЕ УРОВНЯ
+        ======================================== */
+
+        function completeLevel() {
+
+            const next = level + 1;
+
+            if (
+                next > unlocked &&
+                next <= LEVELS.length
+            ) {
+
+                unlocked = next;
+
+                localStorage.setItem(
+                    'gateShiftUnlocked',
+                    unlocked
+                );
+
+            }
+
+            updateHome();
+
+
+            $('modalEyebrow').textContent =
+                'LEVEL ' + String(level).padStart(2, '0') + ' COMPLETE';
+
+            $('modalTitle').textContent = 'Отлично!';
+
+            $('modalText').textContent =
+                'Все блоки нашли свои выходы. Ходов: ' + moves + '.';
+
+
+            $('modalNext').textContent =
+                level === LEVELS.length
+                    ? 'ПРОЙТИ ЕЩЁ РАЗ ↻'
+                    : 'СЛЕДУЮЩИЙ УРОВЕНЬ ↗';
+
+
+            $('modal').classList.add('show');
+
+        }
+
+
+        /* ========================================
+           12. КНОПКИ И УПРАВЛЕНИЕ
+        ======================================== */
+
+        $('playBtn').onclick = () => {
+
+            startLevel(unlocked);
+
+        };
+
+
+        $('levelsBtn').onclick = () => {
+
+            drawLevels();
+
+            show('levelsScreen');
+
+        };
+
+
+        $('backHome').onclick = () => {
+
+            show('home');
+
+        };
+
+
+        $('exitGame').onclick = () => {
+
+            updateHome();
+
+            show('home');
+
+        };
+
+
+        $('restart').onclick = () => {
+
+            startLevel(level);
+
+        };
+
+
+        $('modalNext').onclick = () => {
+
+            startLevel(
+                level === LEVELS.length
+                    ? 1
+                    : level + 1
+            );
+
+        };
+
+
+        $('modalMap').onclick = () => {
+
+            drawLevels();
+
+            show('levelsScreen');
+
+        };
+
+
+        /* ========================================
+           13. ПЕРВИЧНАЯ ИНИЦИАЛИЗАЦИЯ
+        ======================================== */
+
+        updateHome();
+
+    </script>
+
+</body>
+</html>
