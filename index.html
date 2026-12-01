@@ -1594,26 +1594,36 @@ function moveDrag(event) {
 
         /* СОВПАДЕНИЕ БЛОКА И ВЫХОДА */
 
-        function gateAlign(gate, block) {
+function gateAlign(gate, block) {
 
-            if (
-                gate.side === 'left' ||
-                gate.side === 'right'
-            ) {
+    if (
+        gate.side === 'left' ||
+        gate.side === 'right'
+    ) {
 
-                return (
-                    gate.pos >= block.y &&
-                    gate.pos < block.y + block.h
-                );
+        const touchesEdge = gate.side === 'left'
+            ? block.x === 0
+            : block.x + block.w === 6;
 
-            }
+        return (
+            touchesEdge &&
+            gate.span === block.h &&
+            gate.pos === block.y
+        );
 
-            return (
-                gate.pos >= block.x &&
-                gate.pos < block.x + block.w
-            );
+    }
 
-        }
+    const touchesEdge = gate.side === 'top'
+        ? block.y === 0
+        : block.y + block.h === 6;
+
+    return (
+        touchesEdge &&
+        gate.span === block.w &&
+        gate.pos === block.x
+    );
+
+}
 
 
         /* ЗАВЕРШЕНИЕ УРОВНЯ */
