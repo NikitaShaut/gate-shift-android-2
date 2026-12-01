@@ -1338,90 +1338,174 @@
 
         /* ПЕРЕТАСКИВАНИЕ */
 
-        function beginDrag(event) {
+function beginDrag(event) {
 
-            if (drag) return;
+    if (drag) return;
 
-            const element = event.currentTarget;
+    event.preventDefault();
 
-            const block = blocks.find(item => {
-                return item.id === Number(element.dataset.id);
-            });
+    const element = event.currentTarget;
 
-            drag = {
-                id: block.id,
-                startX: event.clientX,
-                startY: event.clientY,
-                origX: block.x,
-                origY: block.y,
-                el: element
-            };
+    const block = blocks.find(item => {
+        return item.id === Number(element.dataset.id);
+    });
 
-            element.classList.add('dragging');
-            element.setPointerCapture(event.pointerId);
+    if (!block) return;
 
-            element.addEventListener('pointermove', moveDrag);
-            element.addEventListener('pointerup', endDrag, { once: true });
-            element.addEventListener('pointercancel', endDrag, { once: true });
+    drag = {
+        id: block.id,
+        startX: event.clientX,
+        startY: event.clientY,
+        origX: block.x,
+        origY: block.y,
+        axis: null,
+        el: element
+    };
 
-        }
+    element.classList.add('dragging');
+    element.setPointerCapture(event.pointerId);
+
+    element.addEventListener('pointermove', moveDrag);
+    element.addEventListener('pointerup', endDrag, { once: true });
+    element.addEventListener('pointercancel', endDrag, { once: true });
+
+}
 
 
-        function moveDrag(event) {
+function moveDrag(event) {
 
-            if (!drag) return;
+    if (!drag) return;
 
-            const board = $('board').getBoundingClientRect();
-            const inner = board.width - 24;
-            const gap = 5;
-            const unit = (inner - gap * 5) / 6;
+    event.preventDefault();
 
-            const dx = event.clientX - drag.startX;
-            const dy = event.clientY - drag.startY;
+    const block = blocks.find(item => {
+        return item.id === drag.id;
+    });
 
-            const block = blocks.find(item => {
-                return item.id === drag.id;
-            });
+    if (!block) return;
 
-            const nextX = Math.max(
-                0,
-                Math.min(
-                    6 - block.w,
-                    Math.round(drag.origX + dx / (unit + gap))
-                )
-            );
+    const dx = event.clientX - drag.startX;
+    const dy = event.clientY - drag.startY;
 
-            const nextY = Math.max(
-                0,
-                Math.min(
-                    6 - block.h,
-                    Math.round(drag.origY + dy / (unit + gap))
-                )
-            );
+    // Определяем направление движения
+
+    if (drag.axis === null) {
+
+        if (Math.hypot(dx, dy) < 8) return;
+
+        drag.axis = Math.abs(dx) >= Math.abs(dy)
+            ? 'x'
+            : 'y';
+
+    }
+
+    // Размер одной клетки
+
+    const board = $('board').getBoundingClientRect();
+    const inner = board.width - 24;
+    const gap = 5;
+    const unit = (inner - gap * 5) / 6;
+    const cellStep = unit + gap;
+
+    // Движение по горизонтали
+
+    if (drag.axis === 'x') {
+
+        const targetX = Math.max(
+            0,
+            Math.min(
+                6 - block.w,
+                Math.round(drag.origX + dx / cellStep)
+            )
+        );
+
+        const direction = Math.sign(targetX - drag.origX);
+        let validX = drag.origX;
+
+        // Проверяем каждую клетку на пути
+
+        for (
+            let x = drag.origX + direction;
+            direction !== 0 &&
+            (direction > 0 ? x <= targetX : x >= targetX);
+            x += direction
+        ) {
 
             if (
-                !occupied(
-                    nextX,
-                    nextY,
+                occupied(
+                    x,
+                    drag.origY,
                     block.w,
                     block.h,
                     block.id
                 )
             ) {
-
-                block.x = nextX;
-                block.y = nextY;
-
-                drag.el.style.gridColumn =
-                    `${nextX + 1} / span ${block.w}`;
-
-                drag.el.style.gridRow =
-                    `${nextY + 1} / span ${block.h}`;
-
+                break;
             }
+
+            validX = x;
 
         }
 
+        block.x = validX;
+        block.y = drag.origY;
+
+    }
+
+    // Движение по вертикали
+
+    else {
+
+        const targetY = Math.max(
+            0,
+            Math.min(
+                6 - block.h,
+                Math.round(drag.origY + dy / cellStep)
+            )
+        );
+
+        const direction = Math.sign(targetY - drag.origY);
+        let validY = drag.origY;
+
+        // Проверяем каждую клетку на пути
+
+        for (
+            let y = drag.origY + direction;
+            direction !== 0 &&
+            (direction > 0 ? y <= targetY : y >= targetY);
+            y += direction
+        ) {
+
+            if (
+                occupied(
+                    drag.origX,
+                    y,
+                    block.w,
+                    block.h,
+                    block.id
+                )
+            ) {
+                break;
+            }
+
+            validY = y;
+
+        }
+
+        block.x = drag.origX;
+        block.y = validY;
+
+    }
+
+    // Обновляем положение блока
+
+    drag.el.style.gridColumn =
+        `${block.x + 1} / span ${block.w}`;
+
+    drag.el.style.gridRow =
+        `${block.y + 1} / span ${block.h}`;
+
+}
 
         /* ЗАВЕРШЕНИЕ ПЕРЕТАСКИВАНИЯ */
 
