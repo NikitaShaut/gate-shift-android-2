@@ -365,20 +365,50 @@
             font-size: 15px;
         }
 
-        .play-arrow {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 27px;
-            height: 27px;
-            border: 1.5px solid #ffffff80;
-            border-radius: 50%;
-            transition: transform 0.2s ease;
-        }
+.play-arrow {
+    width: 25px;
+    height: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.25s ease;
+}
 
-        .play-button:hover .play-arrow {
-            transform: translate(3px, -2px);
-        }
+.play-arrow span {
+    position: relative;
+    display: block;
+    width: 21px;
+    height: 2px;
+    background: currentColor;
+    border-radius: 2px;
+}
+
+.play-arrow span::before,
+.play-arrow span::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    width: 8px;
+    height: 2px;
+    background: currentColor;
+    border-radius: 2px;
+}
+
+.play-arrow span::before {
+    top: -3px;
+    transform: rotate(45deg);
+    transform-origin: right center;
+}
+
+.play-arrow span::after {
+    top: 3px;
+    transform: rotate(-45deg);
+    transform-origin: right center;
+}
+
+.play-button:hover .play-arrow {
+    transform: translateX(4px);
+}
 
         .home-bottom {
             display: flex;
@@ -829,7 +859,9 @@
 
                     <button class="primary play-button" id="playBtn">
                         <span>НАЧАТЬ ИГРУ</span>
-                        <span class="play-arrow">↗</span>
+                                <span class="play-arrow" aria-hidden="true">
+                        <span></span>
+                    </span>
                     </button>
 
                 </div>
