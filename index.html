@@ -1387,17 +1387,13 @@ function moveDrag(event) {
     const dx = event.clientX - drag.startX;
     const dy = event.clientY - drag.startY;
 
-    // Определяем направление движения
+// Постоянно определяем направление движения
 
-    if (drag.axis === null) {
+if (Math.hypot(dx, dy) < 8) return;
 
-        if (Math.hypot(dx, dy) < 8) return;
-
-        drag.axis = Math.abs(dx) >= Math.abs(dy)
-            ? 'x'
-            : 'y';
-
-    }
+drag.axis = Math.abs(dx) >= Math.abs(dy)
+    ? 'x'
+    : 'y';
 
     // Размер одной клетки
 
