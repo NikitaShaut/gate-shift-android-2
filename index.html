@@ -1389,15 +1389,13 @@ function moveDrag(event) {
     const dx = event.clientX - drag.startX;
     const dy = event.clientY - drag.startY;
 
-// Постоянно определяем направление движения
+    if (!drag.axis) {
+        if (Math.hypot(dx, dy) < 8) return;
 
-if (Math.hypot(dx, dy) < 8) return;
-
-drag.axis = Math.abs(dx) >= Math.abs(dy)
-    ? 'x'
-    : 'y';
-
-    // Размер одной клетки
+        drag.axis = Math.abs(dx) >= Math.abs(dy)
+            ? 'x'
+            : 'y';
+    }
 
     const board = $('board').getBoundingClientRect();
     const inner = board.width - 24;
@@ -1405,104 +1403,91 @@ drag.axis = Math.abs(dx) >= Math.abs(dy)
     const unit = (inner - gap * 5) / 6;
     const cellStep = unit + gap;
 
-    // Движение по горизонтали
+    let delta;
+    let original;
+    let size;
+    let valid;
+    let target;
 
     if (drag.axis === 'x') {
-
-        const targetX = Math.max(
+        delta = dx;
+        original = drag.origX;
+        size = block.w;
+        target = Math.max(
             0,
             Math.min(
-                6 - block.w,
-                Math.round(drag.origX + dx / cellStep)
+                6 - size,
+                Math.round(original + delta / cellStep)
             )
         );
 
-        const direction = Math.sign(targetX - drag.origX);
-        let validX = drag.origX;
+        valid = original;
 
-        // Проверяем каждую клетку на пути
+        const direction = Math.sign(target - original);
 
         for (
-            let x = drag.origX + direction;
+            let x = original + direction;
             direction !== 0 &&
-            (direction > 0 ? x <= targetX : x >= targetX);
+            (direction > 0 ? x <= target : x >= target);
             x += direction
         ) {
-
-            if (
-                occupied(
-                    x,
-                    drag.origY,
-                    block.w,
-                    block.h,
-                    block.id
-                )
-            ) {
+            if (occupied(x, drag.origY, block.w, block.h, block.id)) {
                 break;
             }
 
-            validX = x;
-
+            valid = x;
         }
 
-        block.x = validX;
+        block.x = valid;
         block.y = drag.origY;
 
-    }
-
-    // Движение по вертикали
-
-    else {
-
-        const targetY = Math.max(
+    } else {
+        delta = dy;
+        original = drag.origY;
+        size = block.h;
+        target = Math.max(
             0,
             Math.min(
-                6 - block.h,
-                Math.round(drag.origY + dy / cellStep)
+                6 - size,
+                Math.round(original + delta / cellStep)
             )
         );
 
-        const direction = Math.sign(targetY - drag.origY);
-        let validY = drag.origY;
+        valid = original;
 
-        // Проверяем каждую клетку на пути
+        const direction = Math.sign(target - original);
 
         for (
-            let y = drag.origY + direction;
+            let y = original + direction;
             direction !== 0 &&
-            (direction > 0 ? y <= targetY : y >= targetY);
+            (direction > 0 ? y <= target : y >= target);
             y += direction
         ) {
-
-            if (
-                occupied(
-                    drag.origX,
-                    y,
-                    block.w,
-                    block.h,
-                    block.id
-                )
-            ) {
+            if (occupied(drag.origX, y, block.w, block.h, block.id)) {
                 break;
             }
 
-            validY = y;
-
+            valid = y;
         }
 
         block.x = drag.origX;
-        block.y = validY;
-
+        block.y = valid;
     }
 
-    // Обновляем положение блока
+    let offset = delta - (valid - original) * cellStep;
 
-    drag.el.style.gridColumn =
-        `${block.x + 1} / span ${block.w}`;
+    if (valid !== target) {
+        offset = Math.max(
+            -cellStep,
+            Math.min(cellStep, offset)
+        );
+    }
 
-    drag.el.style.gridRow =
-        `${block.y + 1} / span ${block.h}`;
-
+    if (drag.axis === 'x') {
+        drag.el.style.transform = `translateX(${offset}px)`;
+    } else {
+        drag.el.style.transform = `translateY(${offset}px)`;
+    }
 }
 
         /* ЗАВЕРШЕНИЕ ПЕРЕТАСКИВАНИЯ */
