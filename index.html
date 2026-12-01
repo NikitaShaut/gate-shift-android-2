@@ -1490,6 +1490,12 @@ function moveDrag(event) {
         block.y = valid;
     }
 
+
+    drag.el.style.gridColumn =
+        `${block.x + 1} / span ${block.w}`;
+
+    drag.el.style.gridRow =
+        `${block.y + 1} / span ${block.h}`;
     let offset = delta - (valid - original) * cellStep;
 
     if (valid !== target) {
