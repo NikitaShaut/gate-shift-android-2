@@ -1378,8 +1378,8 @@ function beginDrag(event) {
 
     drag = {
         id: block.id,
-        startX: event.clientX,
-        startY: event.clientY,
+        axisStartX: event.clientX,
+        axisStartY: event.clientY,
         origX: block.x,
         origY: block.y,
         axis: null,
@@ -1410,15 +1410,27 @@ function moveDrag(event) {
 
     if (!block) return;
 
-    const dx = event.clientX - drag.startX;
-    const dy = event.clientY - drag.startY;
+    const totalX = event.clientX - drag.startX;
+    const totalY = event.clientY - drag.startY;
 
-    if (!drag.axis) {
-        if (Math.hypot(dx, dy) < 8) return;
+    if (Math.hypot(totalX, totalY) < 8) return;
 
-        drag.axis = Math.abs(dx) >= Math.abs(dy)
-            ? 'x'
-            : 'y';
+    const newAxis = Math.abs(totalX) >= Math.abs(totalY)
+        ? 'x'
+        : 'y';
+
+    if (drag.axis !== newAxis) {
+
+        drag.axis = newAxis;
+
+        drag.axisStartX = event.clientX;
+        drag.axisStartY = event.clientY;
+
+        drag.origX = block.x;
+        drag.origY = block.y;
+
+        drag.el.style.transform = '';
+
     }
 
     const board = $('board').getBoundingClientRect();
@@ -1434,9 +1446,11 @@ function moveDrag(event) {
     let target;
 
     if (drag.axis === 'x') {
-        delta = dx;
+
+        delta = event.clientX - drag.axisStartX;
         original = drag.origX;
         size = block.w;
+
         target = Math.max(
             0,
             Math.min(
@@ -1455,20 +1469,24 @@ function moveDrag(event) {
             (direction > 0 ? x <= target : x >= target);
             x += direction
         ) {
+
             if (occupied(x, drag.origY, block.w, block.h, block.id)) {
                 break;
             }
 
             valid = x;
+
         }
 
         block.x = valid;
         block.y = drag.origY;
 
     } else {
-        delta = dy;
+
+        delta = event.clientY - drag.axisStartY;
         original = drag.origY;
         size = block.h;
+
         target = Math.max(
             0,
             Math.min(
@@ -1487,23 +1505,26 @@ function moveDrag(event) {
             (direction > 0 ? y <= target : y >= target);
             y += direction
         ) {
+
             if (occupied(drag.origX, y, block.w, block.h, block.id)) {
                 break;
             }
 
             valid = y;
+
         }
 
         block.x = drag.origX;
         block.y = valid;
-    }
 
+    }
 
     drag.el.style.gridColumn =
         `${block.x + 1} / span ${block.w}`;
 
     drag.el.style.gridRow =
         `${block.y + 1} / span ${block.h}`;
+
     let offset = delta - (valid - original) * cellStep;
 
     if (valid !== target) {
@@ -1518,6 +1539,7 @@ function moveDrag(event) {
     } else {
         drag.el.style.transform = `translateY(${offset}px)`;
     }
+
 }
 
         /* ЗАВЕРШЕНИЕ ПЕРЕТАСКИВАНИЯ */
