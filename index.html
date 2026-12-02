@@ -1406,6 +1406,7 @@ function beginDrag(event) {
 
 
 
+
 function moveDrag(event) {
 
     if (!drag) return;
@@ -1415,81 +1416,63 @@ function moveDrag(event) {
     const block = blocks.find(item => item.id === drag.id);
     if (!block) return;
 
-    const totalX = event.clientX - drag.startX;
-    const totalY = event.clientY - drag.startY;
+    const deltaX = event.clientX - drag.startX;
+    const deltaY = event.clientY - drag.startY;
 
+    // Фиксируем направление один раз
     if (!drag.axis) {
 
-        if (Math.hypot(totalX, totalY) < 8) return;
+        if (Math.hypot(deltaX, deltaY) < 8) return;
 
-        drag.axis = Math.abs(totalX) >= Math.abs(totalY) ? 'x' : 'y';
-
-    } else {
-
-        if (
-            drag.axis === 'x' &&
-            Math.abs(event.clientY - drag.axisStartY) > 14
-        ) {
-
-            drag.axis = 'y';
-
-            drag.axisStartX = event.clientX;
-            drag.axisStartY = event.clientY;
-
-            drag.origX = block.x;
-            drag.origY = block.y;
-
-        } else if (
-            drag.axis === 'y' &&
-            Math.abs(event.clientX - drag.axisStartX) > 14
-        ) {
-
-            drag.axis = 'x';
-
-            drag.axisStartX = event.clientX;
-            drag.axisStartY = event.clientY;
-
-            drag.origX = block.x;
-            drag.origY = block.y;
-
-        }
+        drag.axis = Math.abs(deltaX) >= Math.abs(deltaY)
+            ? 'x'
+            : 'y';
 
     }
 
+    // Размер одной клетки
     const board = $('board').getBoundingClientRect();
     const inner = board.width - 24;
     const gap = 5;
     const unit = (inner - gap * 5) / 6;
     const cellStep = unit + gap;
 
+    let start;
     let delta;
-    let original;
+    let limit;
     let valid;
-    let target;
-    let offset;
 
     if (drag.axis === 'x') {
 
-        delta = event.clientX - drag.axisStartX;
-        original = drag.origX;
+        start = drag.startBlockX;
+        delta = deltaX;
+        limit = 6 - block.w;
 
-        target = Math.max(0, Math.min(
-            6 - block.w,
-            Math.round(original + delta / cellStep)
-        ));
+        const target = Math.max(
+            0,
+            Math.min(limit, start + Math.round(delta / cellStep))
+        );
 
-        valid = original;
+        valid = start;
 
-        const direction = Math.sign(target - original);
+        const direction = Math.sign(target - start);
 
         for (
-            let x = original + direction;
+            let x = start + direction;
             direction !== 0 &&
             (direction > 0 ? x <= target : x >= target);
             x += direction
         ) {
 
-            if (occupied(x, drag.origY, block.w, block.h, block.id)) {
+            if (
+                occupied(
+                    x,
+                    drag.startBlockY,
+                    block.w,
+                    block.h,
+                    block.id
+                )
+            ) {
                 break;
             }
 
@@ -1497,38 +1480,40 @@ function moveDrag(event) {
 
         }
 
-        const moved = valid - original;
-
         block.x = valid;
-        block.y = drag.origY;
-
-        drag.axisStartX += moved * cellStep;
-        drag.origX = valid;
-
-        offset = event.clientX - drag.axisStartX;
+        block.y = drag.startBlockY;
 
     } else {
 
-        delta = event.clientY - drag.axisStartY;
-        original = drag.origY;
+        start = drag.startBlockY;
+        delta = deltaY;
+        limit = 6 - block.h;
 
-        target = Math.max(0, Math.min(
-            6 - block.h,
-            Math.round(original + delta / cellStep)
-        ));
+        const target = Math.max(
+            0,
+            Math.min(limit, start + Math.round(delta / cellStep))
+        );
 
-        valid = original;
+        valid = start;
 
-        const direction = Math.sign(target - original);
+        const direction = Math.sign(target - start);
 
         for (
-            let y = original + direction;
+            let y = start + direction;
             direction !== 0 &&
             (direction > 0 ? y <= target : y >= target);
             y += direction
         ) {
 
-            if (occupied(drag.origX, y, block.w, block.h, block.id)) {
+            if (
+                occupied(
+                    drag.startBlockX,
+                    y,
+                    block.w,
+                    block.h,
+                    block.id
+                )
+            ) {
                 break;
             }
 
@@ -1536,17 +1521,13 @@ function moveDrag(event) {
 
         }
 
-        const moved = valid - original;
-
-        block.x = drag.origX;
+        block.x = drag.startBlockX;
         block.y = valid;
 
-        drag.axisStartY += moved * cellStep;
-        drag.origY = valid;
-
-        offset = event.clientY - drag.axisStartY;
-
     }
+
+    // Плавное перемещение внутри клетки
+    let offset = delta - (valid - start) * cellStep;
 
     offset = Math.max(
         -cellStep * 0.45,
@@ -1564,6 +1545,7 @@ function moveDrag(event) {
         : `translateY(${offset}px)`;
 
 }
+
 
         /* ЗАВЕРШЕНИЕ ПЕРЕТАСКИВАНИЯ */
 
