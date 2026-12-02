@@ -1695,9 +1695,25 @@ if (
             /* БЛОКИ */
 
             const holder = $('blocks');
-            holder.innerHTML = '';
+holder.innerHTML = '';
 
-            blocks.forEach(block => {
+obstacles.forEach(obstacle => {
+
+    const element = document.createElement('div');
+
+    element.className = 'obstacle';
+
+    element.style.gridColumn =
+        `${obstacle.x + 1} / span 1`;
+
+    element.style.gridRow =
+        `${obstacle.y + 1} / span 1`;
+
+    holder.appendChild(element);
+
+});
+
+blocks.forEach(block => {
 
                 const element = document.createElement('div');
 
