@@ -2126,7 +2126,9 @@ function playVictoryEffect() {
               $('modalNext').textContent =
             'СЛЕДУЮЩИЙ УРОВЕНЬ ↗';
 
-            $('modal').classList.add('show');
+           setTimeout(() => {
+                $('modal').classList.add('show');
+            }, 700);
 
         }
 
