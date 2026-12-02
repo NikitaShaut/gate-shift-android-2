@@ -1931,12 +1931,32 @@ blocks.forEach(block => {
 
 if (overlapsBlock) return true;
 
-return obstacles.some(obstacle => (
+const overlapsStaticObstacle = obstacles.some(obstacle => (
     x < obstacle.x + 1 &&
     x + width > obstacle.x &&
     y < obstacle.y + 1 &&
     y + height > obstacle.y
 ));
+
+if (overlapsStaticObstacle) return true;
+
+if (
+    movingObstaclePath &&
+    movingObstaclePath[movingObstaclePosition]
+) {
+    const moving = movingObstaclePath[movingObstaclePosition];
+
+    if (
+        x < moving.x + 1 &&
+        x + width > moving.x &&
+        y < moving.y + 1 &&
+        y + height > moving.y
+    ) {
+        return true;
+    }
+}
+
+return false;
 
 }
 
