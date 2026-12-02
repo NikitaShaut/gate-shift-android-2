@@ -1857,10 +1857,7 @@ function gateAlign(gate, block) {
 
             const next = level + 1;
 
-            if (
-                next > unlocked &&
-                next <= LEVELS.length
-            ) {
+            if (next > unlocked) {
 
                 unlocked = next;
 
