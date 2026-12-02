@@ -1350,6 +1350,41 @@
 
                     if (!success) continue;
 
+const obstacleCount =
+    levelNumber >= 48 ? 3 :
+    levelNumber >= 42 ? 2 :
+    levelNumber >= 36 ? 1 : 0;
+
+const obstacles = [];
+
+for (let i = 0; i < obstacleCount; i++) {
+
+    for (let attempt = 0; attempt < 100; attempt++) {
+
+        const x = Math.floor(Math.random() * size);
+        const y = Math.floor(Math.random() * size);
+
+        if (
+            isFree(
+                x,
+                y,
+                1,
+                1,
+                solvedBlocks,
+                -1,
+                obstacles
+            )
+        ) {
+
+            obstacles.push({ x, y });
+            break;
+
+        }
+
+    }
+
+}
+
                     // Перемешиваем только допустимыми ходами.
                     // Каждый ход можно отменить в обратном порядке.
 
