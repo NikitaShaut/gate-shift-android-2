@@ -1438,6 +1438,7 @@ function getLevelData(number) {
             level = number;
             
             const data = getLevelData(number);
+            boardSize = data.size || 6;
             
             blocks = data.blocks.map((block, index) => ({
                 id: index,
