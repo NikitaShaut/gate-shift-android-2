@@ -1342,8 +1342,9 @@ if (displacedBlocks < Math.ceil(count / 2)) {
 }
 
                     return {
-                        name: 'Новый маршрут',
-                        hint: 'Найди путь для каждого блока к выходу своего цвета.',
+    name: 'Новый маршрут',
+    size,
+    hint: 'Найди путь для каждого блока к выходу своего цвета.',
                         blocks: mixedBlocks.map(block => [
                             block.color,
                             block.x,
@@ -1362,6 +1363,7 @@ if (displacedBlocks < Math.ceil(count / 2)) {
 
 return {
     name: 'Запасной маршрут',
+    size: 6,
     hint: 'Найди путь для каждого блока к выходу своего цвета.',
     blocks: [
     ['coral', 1, 0, 1, 1],
