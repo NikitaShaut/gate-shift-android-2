@@ -1386,6 +1386,8 @@
                 'ПРОЙДЕНО: ' + Math.max(0, unlocked - 1);
 
         }
+        
+        
 
 function getLevelData(number) {
 
@@ -1457,6 +1459,7 @@ function getLevelData(number) {
 
         function render() {
 
+            const levelData = getLevelData(level);
             const grid = $('grid');
             grid.innerHTML = '';
 
@@ -1472,14 +1475,14 @@ function getLevelData(number) {
                 'Уровень ' + String(level).padStart(2, '0');
 
             $('instruction').textContent =
-                LEVELS[level - 1].hint;
+                levelData.hint
 
             $('moveCount').textContent = moves;
 
             $('remaining').textContent =
                 'Осталось блоков: ' + blocks.length;
 
-            const totalBlocks = LEVELS[level - 1].blocks.length;
+            const totalBlocks = levelData.blocks.length;
             const completedBlocks = totalBlocks - blocks.length;
 
             $('progressFill').style.width =
