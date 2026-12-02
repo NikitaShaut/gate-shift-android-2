@@ -1537,6 +1537,78 @@ if (
     continue;
 }
 
+let movingObstacle = null;
+
+if (levelNumber >= 70) {
+
+    const candidates = [];
+
+    for (let y = 0; y < size; y++) {
+        for (let x = 0; x < size; x++) {
+
+            const directions = [
+                [1, 0],
+                [0, 1]
+            ];
+
+            for (const [dx, dy] of directions) {
+
+                const nextX = x + dx;
+                const nextY = y + dy;
+
+                if (
+                    nextX >= size ||
+                    nextY >= size
+                ) {
+                    continue;
+                }
+
+                const pair = [
+                    { x, y },
+                    { x: nextX, y: nextY }
+                ];
+
+                const free = pair.every(cell => {
+
+                    const blockedByBlocks = (
+                        solvedBlocks.some(block =>
+                            cell.x >= block.x &&
+                            cell.x < block.x + block.w &&
+                            cell.y >= block.y &&
+                            cell.y < block.y + block.h
+                        ) ||
+                        mixedBlocks.some(block =>
+                            cell.x >= block.x &&
+                            cell.x < block.x + block.w &&
+                            cell.y >= block.y &&
+                            cell.y < block.y + block.h
+                        )
+                    );
+
+                    const blockedByObstacles = obstacles.some(obstacle =>
+                        obstacle.x === cell.x &&
+                        obstacle.y === cell.y
+                    );
+
+                    return !blockedByBlocks && !blockedByObstacles;
+
+                });
+
+                if (free) {
+                    candidates.push(pair);
+                }
+
+            }
+
+        }
+    }
+
+    if (candidates.length > 0) {
+        movingObstacle = randomItem(candidates);
+    }
+
+}
+
                     return {
     name: 'Новый маршрут',
     size,
@@ -1549,6 +1621,7 @@ if (
     block.h
 ]),
 obstacles,
+movingObstacle,
 gates
                     };
 
