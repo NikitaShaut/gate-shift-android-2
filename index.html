@@ -1904,11 +1904,7 @@ function gateAlign(gate, block) {
         };
 
         $('modalNext').onclick = () => {
-            startLevel(
-                level === LEVELS.length
-                    ? 1
-                    : level + 1
-            );
+            startLevel(level + 1);
         };
 
         $('modalHome').onclick = () => {
