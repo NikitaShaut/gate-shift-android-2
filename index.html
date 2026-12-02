@@ -2332,6 +2332,7 @@ if (
     block.y !== drag.lastSoundY
 ) {
     playTone(420, 0.045, 0.035);
+    vibrate(8);
 
     drag.lastSoundX = block.x;
     drag.lastSoundY = block.y;
