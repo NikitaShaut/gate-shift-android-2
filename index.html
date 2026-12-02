@@ -1406,6 +1406,15 @@ for (let i = 0; i < obstacleCount; i++) {
         );
     }
 
+if (levelNumber >= 60) {
+    shapes.push(
+        [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 2, y: 0 }, { x: 1, y: 1 }],
+        [{ x: 1, y: 0 }, { x: 0, y: 1 }, { x: 1, y: 1 }, { x: 2, y: 1 }],
+        [{ x: 0, y: 0 }, { x: 0, y: 1 }, { x: 0, y: 2 }, { x: 1, y: 1 }],
+        [{ x: 1, y: 0 }, { x: 1, y: 1 }, { x: 1, y: 2 }, { x: 0, y: 1 }]
+    );
+}
+
     for (let attempt = 0; attempt < 100; attempt++) {
 
         const shape = randomItem(shapes);
