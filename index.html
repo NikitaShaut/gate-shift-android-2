@@ -830,6 +830,47 @@
                 transition-duration: 0.01ms !important;
             }
         }
+        
+        /* ЭФФЕКТ ПОБЕДЫ */
+
+.board {
+    overflow: hidden;
+}
+
+.board.victory {
+    animation: victoryFlash 0.45s ease;
+}
+
+@keyframes victoryFlash {
+    0% { filter: brightness(1); }
+    35% { filter: brightness(1.35) saturate(1.4); }
+    100% { filter: brightness(1); }
+}
+
+.victory-particle {
+    position: absolute;
+    z-index: 15;
+    width: 9px;
+    height: 9px;
+    border-radius: 3px;
+    pointer-events: none;
+    animation: particleBurst 650ms ease-out forwards;
+}
+
+@keyframes particleBurst {
+    0% {
+        opacity: 1;
+        transform: translate(0, 0) scale(1) rotate(0deg);
+    }
+    100% {
+        opacity: 0;
+        transform:
+            translate(var(--move-x), var(--move-y))
+            scale(0.2)
+            rotate(220deg);
+    }
+}
+        
     </style>
 </head>
 
