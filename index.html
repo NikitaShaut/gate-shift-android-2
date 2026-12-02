@@ -2565,6 +2565,7 @@ function playVictoryEffect() {
 
         function completeLevel() {
             playVictoryEffect();
+            vibrate([50, 40, 100]);
             playTone(523, 0.16, 0.06);
 
             setTimeout(() => playTone(659, 0.16, 0.06), 130);
