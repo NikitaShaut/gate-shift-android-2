@@ -1943,10 +1943,9 @@ const edge = 40;
 const gate = gates.find(item => {
 
     if (
-        item.blockId !== block.id ||
-        item.color !== block.color ||
-        !gateAlign(item, block)
-    ) {
+    item.color !== block.color ||
+    !gateAlign(item, block)
+) {
         return false;
     }
 
