@@ -2607,6 +2607,24 @@ $('darkThemeBtn').onclick = () => {
     applyTheme('dark');
 };
 
+$('resetProgressBtn').onclick = () => {
+
+    const confirmed = confirm(
+        'Ты действительно хочешь сбросить весь прогресс и начать с первого уровня?'
+    );
+
+    if (!confirmed) return;
+
+    unlocked = 1;
+
+    localStorage.setItem('gateShiftUnlocked', 1);
+
+    updateHome();
+
+    alert('Прогресс сброшен. Начинай сначала!');
+
+};
+
 const savedTheme = localStorage.getItem('gateShiftTheme') || 'light';
 applyTheme(savedTheme);
 
