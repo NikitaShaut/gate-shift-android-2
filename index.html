@@ -1405,6 +1405,7 @@ function beginDrag(event) {
 }
 
 
+
 function moveDrag(event) {
 
     if (!drag) return;
@@ -1425,29 +1426,34 @@ function moveDrag(event) {
 
     } else {
 
-        const axisX = event.clientX - drag.axisStartX;
-        const axisY = event.clientY - drag.axisStartY;
+        if (
+            drag.axis === 'x' &&
+            Math.abs(event.clientY - drag.axisStartY) > 14
+        ) {
 
-        if (drag.axis === 'x' && Math.abs(axisY) > 12) {
             drag.axis = 'y';
-        } else if (drag.axis === 'y' && Math.abs(axisX) > 12) {
+
+            drag.axisStartX = event.clientX;
+            drag.axisStartY = event.clientY;
+
+            drag.origX = block.x;
+            drag.origY = block.y;
+
+        } else if (
+            drag.axis === 'y' &&
+            Math.abs(event.clientX - drag.axisStartX) > 14
+        ) {
+
             drag.axis = 'x';
+
+            drag.axisStartX = event.clientX;
+            drag.axisStartY = event.clientY;
+
+            drag.origX = block.x;
+            drag.origY = block.y;
+
         }
 
-    }
-
-    if (
-        drag.axisStartX !== event.clientX &&
-        drag.axisStartY !== event.clientY &&
-        (
-            drag.origX !== block.x ||
-            drag.origY !== block.y
-        )
-    ) {
-        drag.axisStartX = event.clientX;
-        drag.axisStartY = event.clientY;
-        drag.origX = block.x;
-        drag.origY = block.y;
     }
 
     const board = $('board').getBoundingClientRect();
@@ -1458,18 +1464,17 @@ function moveDrag(event) {
 
     let delta;
     let original;
-    let size;
     let valid;
     let target;
+    let offset;
 
     if (drag.axis === 'x') {
 
         delta = event.clientX - drag.axisStartX;
         original = drag.origX;
-        size = block.w;
 
         target = Math.max(0, Math.min(
-            6 - size,
+            6 - block.w,
             Math.round(original + delta / cellStep)
         ));
 
@@ -1483,21 +1488,32 @@ function moveDrag(event) {
             (direction > 0 ? x <= target : x >= target);
             x += direction
         ) {
-            if (occupied(x, drag.origY, block.w, block.h, block.id)) break;
+
+            if (occupied(x, drag.origY, block.w, block.h, block.id)) {
+                break;
+            }
+
             valid = x;
+
         }
+
+        const moved = valid - original;
 
         block.x = valid;
         block.y = drag.origY;
+
+        drag.axisStartX += moved * cellStep;
+        drag.origX = valid;
+
+        offset = event.clientX - drag.axisStartX;
 
     } else {
 
         delta = event.clientY - drag.axisStartY;
         original = drag.origY;
-        size = block.h;
 
         target = Math.max(0, Math.min(
-            6 - size,
+            6 - block.h,
             Math.round(original + delta / cellStep)
         ));
 
@@ -1511,29 +1527,43 @@ function moveDrag(event) {
             (direction > 0 ? y <= target : y >= target);
             y += direction
         ) {
-            if (occupied(drag.origX, y, block.w, block.h, block.id)) break;
+
+            if (occupied(drag.origX, y, block.w, block.h, block.id)) {
+                break;
+            }
+
             valid = y;
+
         }
+
+        const moved = valid - original;
 
         block.x = drag.origX;
         block.y = valid;
 
+        drag.axisStartY += moved * cellStep;
+        drag.origY = valid;
+
+        offset = event.clientY - drag.axisStartY;
+
     }
 
-    drag.el.style.gridColumn = `${block.x + 1} / span ${block.w}`;
-    drag.el.style.gridRow = `${block.y + 1} / span ${block.h}`;
-
-    const offset = Math.max(
-        -cellStep,
-        Math.min(
-            cellStep,
-            delta - (valid - original) * cellStep
-        )
+    offset = Math.max(
+        -cellStep * 0.45,
+        Math.min(cellStep * 0.45, offset)
     );
+
+    drag.el.style.gridColumn =
+        `${block.x + 1} / span ${block.w}`;
+
+    drag.el.style.gridRow =
+        `${block.y + 1} / span ${block.h}`;
 
     drag.el.style.transform = drag.axis === 'x'
         ? `translateX(${offset}px)`
         : `translateY(${offset}px)`;
+
+}
 
 }
         /* ЗАВЕРШЕНИЕ ПЕРЕТАСКИВАНИЯ */
