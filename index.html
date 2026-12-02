@@ -1921,7 +1921,7 @@ function gateAlign(gate, block) {
 
         const touchesEdge = gate.side === 'left'
             ? block.x === 0
-            : block.x + block.w === 6;
+            : block.x + block.w === boardSize;
 
         return (
             touchesEdge &&
@@ -1933,7 +1933,7 @@ function gateAlign(gate, block) {
 
     const touchesEdge = gate.side === 'top'
         ? block.y === 0
-        : block.y + block.h === 6;
+        : block.y + block.h === boardSize;
 
     return (
         touchesEdge &&
