@@ -1962,15 +1962,6 @@ const gate = gates.find(item => {
     return false;
 
 });
-const gate = edgeCandidates
-    .map(candidate => {
-        return gates.find(item =>
-            item.color === block.color &&
-            item.side === candidate.side &&
-            gateAlign(item, block)
-        );
-    })
-    .find(Boolean);
 
             if (gate) {
 
