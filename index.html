@@ -1387,19 +1387,32 @@
 
         }
 
+function getLevelData(number) {
+
+    if (number <= LEVELS.length) {
+        return LEVELS[number - 1];
+    }
+
+    if (!generatedLevels[number]) {
+        generatedLevels[number] = generateLevel(number);
+    }
+
+    return generatedLevels[number];
+
+}
 
         /* ЗАПУСК УРОВНЯ */
 
         function startLevel(number) {
 
-            if (number < 1 || number > LEVELS.length) {
+                        if (number < 1) {
                 number = 1;
             }
-
+            
             level = number;
-
-            const data = LEVELS[number - 1];
-
+            
+            const data = getLevelData(number);
+            
             blocks = data.blocks.map((block, index) => ({
                 id: index,
                 color: block[0],
