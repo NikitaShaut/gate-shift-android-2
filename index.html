@@ -1661,6 +1661,8 @@ return {
         let blocks = [];
         let gates = [];
         let obstacles = [];
+        let movingObstaclePath = null;
+        let movingObstaclePosition = 0;
         let moves = 0;
         let drag = null;
 
@@ -1724,6 +1726,8 @@ function getLevelData(number) {
                 h: block[4]
             }));
             obstacles = data.obstacles || [];
+            movingObstaclePath = data.movingObstacle || null;
+            movingObstaclePosition = 0;
 
             gates = data.gates.map(gate => {
 
