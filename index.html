@@ -1384,26 +1384,39 @@ const obstacleCount =
     levelNumber >= 36 ? 1 : 0;
 
 
+
 const obstacles = [];
 
 for (let i = 0; i < obstacleCount; i++) {
 
+    const shapes = [
+        [{ x: 0, y: 0 }],
+        [{ x: 0, y: 0 }, { x: 1, y: 0 }],
+        [{ x: 0, y: 0 }, { x: 0, y: 1 }]
+    ];
+
+    if (levelNumber >= 48) {
+        shapes.push(
+            [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 0, y: 1 }],
+            [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }],
+            [{ x: 0, y: 0 }, { x: 0, y: 1 }, { x: 1, y: 1 }],
+            [{ x: 1, y: 0 }, { x: 0, y: 1 }, { x: 1, y: 1 }]
+        );
+    }
+
     for (let attempt = 0; attempt < 100; attempt++) {
 
-        const length = Math.random() < 0.55 ? 1 : 2;
-        const horizontal = Math.random() < 0.5;
+        const shape = randomItem(shapes);
 
-        const x = Math.floor(
-            Math.random() * (size - (horizontal ? length : 1) + 1)
-        );
+        const maxX = Math.max(...shape.map(cell => cell.x));
+        const maxY = Math.max(...shape.map(cell => cell.y));
 
-        const y = Math.floor(
-            Math.random() * (size - (horizontal ? 1 : length) + 1)
-        );
+        const x = Math.floor(Math.random() * (size - maxX));
+        const y = Math.floor(Math.random() * (size - maxY));
 
-        const cells = Array.from({ length }, (_, index) => ({
-            x: x + (horizontal ? index : 0),
-            y: y + (horizontal ? 0 : index)
+        const cells = shape.map(cell => ({
+            x: x + cell.x,
+            y: y + cell.y
         }));
 
         const canPlace = cells.every(cell =>
@@ -1426,6 +1439,7 @@ for (let i = 0; i < obstacleCount; i++) {
     }
 
 }
+
 
 
                     // Перемешиваем только допустимыми ходами.
