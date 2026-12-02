@@ -1324,20 +1324,29 @@
 
                     }
 
-                    // Проверяем, насколько блоки отличаются от решённой расстановки
+                    // Проверяем сложность перемешивания
 
 const displacedBlocks = mixedBlocks.filter((block, index) => {
-
     return (
         block.x !== solvedBlocks[index].x ||
         block.y !== solvedBlocks[index].y
     );
-
 }).length;
 
-// Не выдаём слишком простые уровни
+const totalDistance = mixedBlocks.reduce((total, block, index) => {
+    return total +
+        Math.abs(block.x - solvedBlocks[index].x) +
+        Math.abs(block.y - solvedBlocks[index].y);
+}, 0);
 
-if (displacedBlocks < Math.ceil(count / 2)) {
+// Большинство блоков должны изменить положение,
+// а суммарное смещение должно быть достаточно большим
+
+if (
+    displacedBlocks < Math.ceil(count * 0.75) ||
+    movedBlocks.size < Math.ceil(count * 0.75) ||
+    totalDistance < count * 2
+) {
     continue;
 }
 
