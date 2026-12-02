@@ -1173,6 +1173,15 @@ body.dark-theme .theme-option.active {
             🔊 ЗВУК: ВКЛ
         </button>
         
+        <div class="eyebrow" style="margin-top: 30px;">
+    ВИБРАЦИЯ
+</div>
+
+<button class="theme-option" id="vibrationToggle"
+    style="width: 100%; margin-top: 12px;">
+    📳 ВИБРАЦИЯ: ВКЛ
+</button>
+        
     </div>
 
 </section>
@@ -2722,6 +2731,46 @@ $('soundToggle').onclick = () => {
 };
 
 updateSoundButton();
+
+/* НАСТРОЙКИ ВИБРАЦИИ */
+
+let vibrationEnabled =
+    localStorage.getItem('gateShiftVibration') !== 'false';
+
+function vibrate(pattern) {
+
+    if (!vibrationEnabled) return;
+
+    if (navigator.vibrate) {
+        navigator.vibrate(pattern);
+    }
+}
+
+function updateVibrationButton() {
+
+    $('vibrationToggle').textContent = vibrationEnabled
+        ? '📳 ВИБРАЦИЯ: ВКЛ'
+        : '📴 ВИБРАЦИЯ: ВЫКЛ';
+
+    $('vibrationToggle').classList.toggle(
+        'active',
+        vibrationEnabled
+    );
+}
+
+$('vibrationToggle').onclick = () => {
+
+    vibrationEnabled = !vibrationEnabled;
+
+    localStorage.setItem(
+        'gateShiftVibration',
+        vibrationEnabled
+    );
+
+    updateVibrationButton();
+};
+
+updateVibrationButton();
 
         $('playBtn').onclick = () => {
             startLevel(unlocked);
