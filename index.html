@@ -1682,14 +1682,11 @@ function moveDrag(event) {
     const deltaX = event.clientX - drag.startX;
     const deltaY = event.clientY - drag.startY;
 
-    const startX = drag.startBlockX;
-    const startY = drag.startBlockY;
-
     const targetX = Math.max(
         0,
         Math.min(
             6 - block.w,
-            startX + Math.round(deltaX / cellStep)
+            drag.startBlockX + Math.round(deltaX / cellStep)
         )
     );
 
@@ -1697,53 +1694,117 @@ function moveDrag(event) {
         0,
         Math.min(
             6 - block.h,
-            startY + Math.round(deltaY / cellStep)
+            drag.startBlockY + Math.round(deltaY / cellStep)
         )
     );
 
-    let x = startX;
-    let y = startY;
+    const queue = [{
+        x: block.x,
+        y: block.y
+    }];
 
-    const steps = Math.max(
-        Math.abs(targetX - startX),
-        Math.abs(targetY - startY)
-    );
+    const visited = new Map();
 
-    for (let i = 1; i <= steps; i++) {
+    visited.set(`${block.x},${block.y}`, null);
 
-        const nextX = Math.round(
-            startX + (targetX - startX) * i / steps
-        );
+    const directions = [
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1]
+    ];
 
-        const nextY = Math.round(
-            startY + (targetY - startY) * i / steps
-        );
+    let targetKey = `${targetX},${targetY}`;
+
+    while (queue.length > 0) {
+
+        const current = queue.shift();
 
         if (
-            occupied(
-                nextX,
-                nextY,
-                block.w,
-                block.h,
-                block.id
-            )
+            current.x === targetX &&
+            current.y === targetY
         ) {
             break;
         }
 
-        x = nextX;
-        y = nextY;
+        for (const [dx, dy] of directions) {
+
+            const nextX = current.x + dx;
+            const nextY = current.y + dy;
+
+            const key = `${nextX},${nextY}`;
+
+            if (visited.has(key)) continue;
+
+            if (
+                occupied(
+                    nextX,
+                    nextY,
+                    block.w,
+                    block.h,
+                    block.id
+                )
+            ) {
+                continue;
+            }
+
+            visited.set(
+                key,
+                `${current.x},${current.y}`
+            );
+
+            queue.push({
+                x: nextX,
+                y: nextY
+            });
+
+        }
 
     }
 
-    block.x = x;
-    block.y = y;
+    // Если нужная клетка недоступна,
+    // выбираем ближайшую достижимую
+
+    if (!visited.has(targetKey)) {
+
+        let bestDistance = Infinity;
+
+        for (const key of visited.keys()) {
+
+            const [x, y] = key.split(',').map(Number);
+
+            const distance =
+                Math.abs(targetX - x) +
+                Math.abs(targetY - y);
+
+            if (distance < bestDistance) {
+                bestDistance = distance;
+                targetKey = key;
+            }
+
+        }
+
+    }
+
+    // Восстанавливаем найденный маршрут
+
+    let pathKey = targetKey;
+
+    while (visited.get(pathKey) !== null) {
+        const previous = visited.get(pathKey);
+        pathKey = previous;
+    }
+
+    const [newX, newY] = targetKey.split(',').map(Number);
+
+    block.x = newX;
+    block.y = newY;
 
     const offsetX = Math.max(
         -cellStep * 0.45,
         Math.min(
             cellStep * 0.45,
-            deltaX - (x - startX) * cellStep
+            deltaX - (block.x - drag.startBlockX) * cellStep
         )
     );
 
@@ -1751,7 +1812,7 @@ function moveDrag(event) {
         -cellStep * 0.45,
         Math.min(
             cellStep * 0.45,
-            deltaY - (y - startY) * cellStep
+            deltaY - (block.y - drag.startBlockY) * cellStep
         )
     );
 
