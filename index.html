@@ -1356,10 +1356,20 @@ if (displacedBlocks < Math.ceil(count / 2)) {
 
             }
 
-            // Запасной вариант: повторная генерация
+   // Запасной вариант: гарантированно проходимый уровень
 
-            return generateLevel(levelNumber);
-
+return {
+    name: 'Запасной маршрут',
+    hint: 'Найди путь для каждого блока к выходу своего цвета.',
+    blocks: [
+        ['coral', 0, 0, 1, 1],
+        ['teal', 5, 5, 1, 1]
+    ],
+    gates: [
+        ['coral', 'left', 0],
+        ['teal', 'right', 5]
+    ]
+};
         }
 
 
