@@ -553,6 +553,34 @@
             pointer-events: none;
         }
 
+.obstacle {
+    position: relative;
+    z-index: 1;
+    border-radius: 9px;
+    background:
+        repeating-linear-gradient(
+            135deg,
+            #65716c,
+            #65716c 5px,
+            #505c57 5px,
+            #505c57 10px
+        );
+    box-shadow:
+        inset 0 2px 3px #ffffff35,
+        inset 0 -4px 5px #26332e55,
+        0 3px 5px #77654b45;
+    pointer-events: none;
+}
+
+.obstacle::after {
+    content: "";
+    position: absolute;
+    inset: 25%;
+    border: 2px solid #d5ded8aa;
+    border-radius: 4px;
+    transform: rotate(45deg);
+}
+
         .block {
             position: relative;
             z-index: 2;
