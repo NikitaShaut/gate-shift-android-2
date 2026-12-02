@@ -1334,9 +1334,10 @@
                         gates.push([
                             color,
                             side,
-                            side === 'left' || side === 'right' ? y : x
+                            side === 'left' || side === 'right' ? y : x,
+                            i
                         ]);
-
+                        
                     }
 
                     if (!success) continue;
@@ -1538,9 +1539,11 @@ function getLevelData(number) {
 
             gates = data.gates.map(gate => {
 
-    const sourceBlock = data.blocks.find(block => {
-        return block[0] === gate[0];
-    });
+    const sourceIndex = Number.isInteger(gate[3])
+    ? gate[3]
+    : data.blocks.findIndex(block => block[0] === gate[0]);
+
+    const sourceBlock = data.blocks[sourceIndex];
 
     const span = (
         gate[1] === 'left' ||
@@ -1550,11 +1553,12 @@ function getLevelData(number) {
         : sourceBlock[3];
 
     return {
-        color: gate[0],
-        side: gate[1],
-        pos: gate[2],
-        span: span
-    };
+    color: gate[0],
+    side: gate[1],
+    pos: gate[2],
+    span: span,
+    blockId: sourceIndex
+};
 
 });
 
