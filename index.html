@@ -1981,6 +1981,7 @@ function beginDrag(event) {
     element.addEventListener('pointermove', moveDrag);
     element.addEventListener('pointerup', endDrag, { once: true });
     element.addEventListener('pointercancel', endDrag, { once: true });
+    element.addEventListener('lostpointercapture', endDrag, { once: true });
 
 }
 
