@@ -1681,7 +1681,7 @@ function moveDrag(event) {
     const board = $('board').getBoundingClientRect();
     const inner = board.width - 24;
     const gap = 5;
-    const unit = (inner - gap * 5) / 6;
+    const unit = (inner - gap * (boardSize - 1)) / boardSize;
     const cellStep = unit + gap;
 
     const deltaX = event.clientX - drag.startX;
@@ -1690,7 +1690,7 @@ function moveDrag(event) {
     const targetX = Math.max(
         0,
         Math.min(
-            6 - block.w,
+            boardSize - block.w,
             drag.startBlockX + Math.round(deltaX / cellStep)
         )
     );
@@ -1698,7 +1698,7 @@ function moveDrag(event) {
     const targetY = Math.max(
         0,
         Math.min(
-            6 - block.h,
+            boardSize - block.h,
             drag.startBlockY + Math.round(deltaY / cellStep)
         )
     );
