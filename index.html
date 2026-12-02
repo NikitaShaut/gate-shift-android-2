@@ -1794,10 +1794,16 @@ return {
 
         function updateHome() {
 
-            $('homeProgress').textContent =
-                'ПРОЙДЕНО: ' + Math.max(0, unlocked - 1);
+    const completed = Math.max(0, unlocked - 1);
 
-        }
+    $('homeProgress').textContent =
+        'ПРОЙДЕНО: ' + completed;
+
+    $('statsCompleted').textContent = completed;
+
+    $('statsNextLevel').textContent = unlocked;
+
+}
         
         
 
