@@ -1491,7 +1491,7 @@ function getLevelData(number) {
             grid.style.setProperty('--board-size', boardSize);
             $('blocks').style.setProperty('--board-size', boardSize);
 
-            for (let index = 0; index < 36; index++) {
+            for (let index = 0; index < boardSize * boardSize; index++) {
 
                 const cell = document.createElement('div');
                 cell.className = 'cell';
