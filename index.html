@@ -1917,12 +1917,27 @@ block.y = newY;
 
             if (gate) {
 
-                blocks = blocks.filter(item => {
-                    return item.id !== block.id;
-                });
+    currentDrag.el.classList.add('exiting');
 
-                moves++;
-                drag = null;
+    drag = null;
+
+    setTimeout(() => {
+
+        blocks = blocks.filter(item => {
+            return item.id !== block.id;
+        });
+
+        moves++;
+
+        render();
+
+        if (blocks.length === 0) {
+            completeLevel();
+        }
+
+    }, 280);
+
+    return;
 
                 if (blocks.length === 0) {
                     render();
