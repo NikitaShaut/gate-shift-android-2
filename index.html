@@ -2115,12 +2115,25 @@ function moveDrag(event) {
 const startKey = `${block.x},${block.y}`;
 
 let nextKey = targetKey;
+let pathGuard = 0;
 
 while (
     visited.get(nextKey) !== startKey &&
-    visited.get(nextKey) !== null
+    visited.get(nextKey) !== null &&
+    pathGuard < boardSize * boardSize
 ) {
-    nextKey = visited.get(nextKey);
+    const parentKey = visited.get(nextKey);
+
+    if (!parentKey || !visited.has(parentKey)) {
+        return;
+    }
+
+    nextKey = parentKey;
+    pathGuard++;
+}
+
+if (pathGuard >= boardSize * boardSize) {
+    return;
 }
 
 const [newX, newY] = nextKey.split(',').map(Number);
