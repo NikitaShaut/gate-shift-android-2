@@ -590,6 +590,30 @@
                 inset 3px 3px 0 #ffffff88;
             cursor: grabbing;
         }
+        
+        .block.exiting {
+    pointer-events: none;
+    animation: blockExit 0.28s ease-in forwards;
+}
+
+@keyframes blockExit {
+    0% {
+        scale: 1;
+        opacity: 1;
+        filter: brightness(1);
+    }
+    45% {
+        scale: 1.15;
+        opacity: 0.9;
+        filter: brightness(1.8);
+    }
+    100% {
+        scale: 0.35;
+        opacity: 0;
+        filter: brightness(2);
+    }
+}
+        
         .block .dot {
             position: absolute;
             top: 8px;
