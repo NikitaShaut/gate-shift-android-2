@@ -1363,15 +1363,15 @@ if (displacedBlocks < Math.ceil(count / 2)) {
 
 return {
     name: 'Запасной маршрут',
-    size: 6,
+    size,
     hint: 'Найди путь для каждого блока к выходу своего цвета.',
     blocks: [
-    ['coral', 1, 0, 1, 1],
-    ['teal', 4, 5, 1, 1]
-],
+        ['coral', 1, 0, 1, 1],
+        ['teal', size - 2, size - 1, 1, 1]
+    ],
     gates: [
         ['coral', 'left', 0],
-        ['teal', 'right', 5]
+        ['teal', 'right', size - 1]
     ]
 };
         }
