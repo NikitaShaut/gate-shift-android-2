@@ -1322,9 +1322,22 @@
 
                     }
 
-                    // Не выдаём слишком простую или пустую расстановку
+                    // Проверяем, насколько блоки отличаются от решённой расстановки
 
-                    if (movedBlocks.size < count) continue;
+const displacedBlocks = mixedBlocks.filter((block, index) => {
+
+    return (
+        block.x !== solvedBlocks[index].x ||
+        block.y !== solvedBlocks[index].y
+    );
+
+}).length;
+
+// Не выдаём слишком простые уровни
+
+if (displacedBlocks < Math.ceil(count / 2)) {
+    continue;
+}
 
                     return {
                         name: 'Новый маршрут',
