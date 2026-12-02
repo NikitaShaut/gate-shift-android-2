@@ -2543,6 +2543,48 @@ function playVictoryEffect() {
 
         /* КНОПКИ */
 
+/* НАСТРОЙКИ И ТЕМА */
+
+function applyTheme(theme) {
+
+    document.body.classList.toggle(
+        'dark-theme',
+        theme === 'dark'
+    );
+
+    localStorage.setItem('gateShiftTheme', theme);
+
+    $('lightThemeBtn').classList.toggle(
+        'active',
+        theme === 'light'
+    );
+
+    $('darkThemeBtn').classList.toggle(
+        'active',
+        theme === 'dark'
+    );
+
+}
+
+$('settingsBtn').onclick = () => {
+    show('settings');
+};
+
+$('settingsBack').onclick = () => {
+    show('home');
+};
+
+$('lightThemeBtn').onclick = () => {
+    applyTheme('light');
+};
+
+$('darkThemeBtn').onclick = () => {
+    applyTheme('dark');
+};
+
+const savedTheme = localStorage.getItem('gateShiftTheme') || 'light';
+applyTheme(savedTheme);
+
         $('playBtn').onclick = () => {
             startLevel(unlocked);
         };
