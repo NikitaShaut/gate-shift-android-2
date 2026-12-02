@@ -1532,29 +1532,23 @@ function getLevelData(number) {
                     COLORS[gate.color]
                 );
 
-                const gateSize = gate.span === 2
-    ? 'calc((100% - 25px) / 3 + 5px)'
-    : 'calc((100% - 25px) / 6)';
+                const gap = 5;
+const gapsTotal = gap * (boardSize - 1);
+
+const gateLength = `calc(${gate.span / boardSize * 100}% + ${((gate.span - 1) * gap) - (gate.span * gapsTotal / boardSize)}px)`;
+
+const gatePosition = `calc(${gate.pos / boardSize * 100}% + ${(gate.pos * gap) - (gate.pos * gapsTotal / boardSize)}px)`;
 
 if (
     gate.side === 'left' ||
     gate.side === 'right'
 ) {
-
-    element.style.height = gateSize;
-
-    element.style.top =
-        `calc(${gate.pos} * (100% - 25px) / 6 + ${gate.pos * 5}px)`;
-
+    element.style.height = gateLength;
+    element.style.top = gatePosition;
 } else {
-
-    element.style.width = gateSize;
-
-    element.style.left =
-        `calc(${gate.pos} * (100% - 25px) / 6 + ${gate.pos * 5}px)`;
-
+    element.style.width = gateLength;
+    element.style.left = gatePosition;
 }
-
                 $('gates').appendChild(element);
 
             });
