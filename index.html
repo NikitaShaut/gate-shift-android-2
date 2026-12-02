@@ -1989,10 +1989,7 @@ function beginDrag(event) {
 function moveDrag(event) {
 
     if (!drag) return;
-    window.removeEventListener('pointermove', moveDrag);
-    window.removeEventListener('pointerup', endDrag);
-    window.removeEventListener('pointercancel', endDrag);
-
+    
     event.preventDefault();
 
     const block = blocks.find(item => item.id === drag.id);
@@ -2176,6 +2173,10 @@ block.y = newY;
         function endDrag(event) {
 
             if (!drag) return;
+            window.removeEventListener('pointermove', moveDrag);
+            window.removeEventListener('pointerup', endDrag);
+            window.removeEventListener('pointercancel', endDrag);
+
 
             const currentDrag = drag;
 
