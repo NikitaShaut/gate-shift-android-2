@@ -1139,7 +1139,9 @@
         const generatedLevels = {};
 
         function generateLevel(levelNumber) {
-
+            const size =
+                levelNumber >= 36 ? 8 :
+                levelNumber >= 21 ? 7 : 6;
             const colors = Object.keys(COLORS);
 
             const desiredCount = Math.min(
@@ -1165,8 +1167,8 @@
                 if (
                     x < 0 ||
                     y < 0 ||
-                    x + w > 6 ||
-                    y + h > 6
+                    x + w > size ||
+                     y + h > size
                 ) {
                     return false;
                 }
@@ -1229,16 +1231,16 @@
 
                         if (side === 'left') {
                             x = 0;
-                            y = Math.floor(Math.random() * (7 - h));
+                            y = Math.floor(Math.random() * (size - h + 1));
                         } else if (side === 'right') {
-                            x = 6 - w;
-                            y = Math.floor(Math.random() * (7 - h));
+                            x = size - w;
+                            y = Math.floor(Math.random() * (size - h + 1));
                         } else if (side === 'top') {
-                            x = Math.floor(Math.random() * (7 - w));
+                            x = Math.floor(Math.random() * (size - w + 1));
                             y = 0;
                         } else {
-                            x = Math.floor(Math.random() * (7 - w));
-                            y = 6 - h;
+                            x = Math.floor(Math.random() * (size - w + 1));
+                                y = size - h;
                         }
 
                         if (!isFree(x, y, w, h, solvedBlocks, -1)) {
