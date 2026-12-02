@@ -1960,6 +1960,29 @@ return false;
 
 }
 
+function advanceMovingObstacle() {
+
+    if (!movingObstaclePath) return;
+
+    const nextPosition = movingObstaclePosition === 0 ? 1 : 0;
+    const next = movingObstaclePath[nextPosition];
+
+    const blockedByBlock = blocks.some(block => (
+        next.x >= block.x &&
+        next.x < block.x + block.w &&
+        next.y >= block.y &&
+        next.y < block.y + block.h
+    ));
+
+    const blockedByStatic = obstacles.some(obstacle => (
+        obstacle.x === next.x &&
+        obstacle.y === next.y
+    ));
+
+    if (!blockedByBlock && !blockedByStatic) {
+        movingObstaclePosition = nextPosition;
+    }
+}
 
         /* ПЕРЕТАСКИВАНИЕ */
 
