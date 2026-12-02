@@ -1886,6 +1886,29 @@ function startTimer() {
     timerInterval = setInterval(updateTimer, 250);
 }
 
+let levelFailed = false;
+
+function failLevel() {
+
+    if (levelFailed) return;
+
+    levelFailed = true;
+    stopTimer();
+
+    $('modalEyebrow').textContent =
+        'TIME IS UP';
+
+    $('modalTitle').textContent =
+        'Время вышло!';
+
+    $('modalText').textContent =
+        'Не успел вывести все блоки. Попробуй ещё раз!';
+
+    $('modalNext').textContent =
+        'ПОПРОБОВАТЬ СНОВА ↻';
+
+    $('modal').classList.add('show');
+}
 
         /* ПЕРЕКЛЮЧЕНИЕ ЭКРАНОВ */
 
