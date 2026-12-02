@@ -2318,6 +2318,16 @@ const [newX, newY] = nextKey.split(',').map(Number);
 block.x = newX;
 block.y = newY;
 
+if (
+    block.x !== drag.lastSoundX ||
+    block.y !== drag.lastSoundY
+) {
+    playTone(420, 0.045, 0.035);
+
+    drag.lastSoundX = block.x;
+    drag.lastSoundY = block.y;
+}
+
     const offsetX = Math.max(
         -cellStep * 0.45,
         Math.min(
