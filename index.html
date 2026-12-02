@@ -1519,6 +1519,7 @@ return {
         let boardSize = 6;
         let blocks = [];
         let gates = [];
+        let obstacles = [];
         let moves = 0;
         let drag = null;
 
@@ -1581,6 +1582,7 @@ function getLevelData(number) {
                 w: block[3],
                 h: block[4]
             }));
+            obstacles = data.obstacles || [];
 
             gates = data.gates.map(gate => {
 
