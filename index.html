@@ -503,8 +503,8 @@
             position: absolute;
             inset: 12px;
             display: grid;
-            grid-template-columns: repeat(6, 1fr);
-            grid-template-rows: repeat(6, 1fr);
+            grid-template-columns: repeat(var(--board-size, 6), 1fr);
+            grid-template-rows: repeat(var(--board-size, 6), 1fr);
             gap: 5px;
         }
 
