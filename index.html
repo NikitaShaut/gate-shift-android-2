@@ -1600,6 +1600,20 @@ if (levelNumber >= 48 && i % 3 === 0) {
 
                     if (!success) continue;
 
+if (levelNumber >= 30) {
+
+    const gateSides = new Set(
+        gates.map(gate => gate[1])
+    ).size;
+
+    const requiredGateSides =
+        levelNumber >= 60 ? 4 : 3;
+
+    if (gateSides < requiredGateSides) {
+        continue;
+    }
+}
+
 const obstacleCount =
     levelNumber >= 60 ? 5 :
     levelNumber >= 54 ? 4 :
