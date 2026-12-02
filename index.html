@@ -1989,6 +1989,9 @@ function beginDrag(event) {
 function moveDrag(event) {
 
     if (!drag) return;
+    window.removeEventListener('pointermove', moveDrag);
+    window.removeEventListener('pointerup', endDrag);
+    window.removeEventListener('pointercancel', endDrag);
 
     event.preventDefault();
 
