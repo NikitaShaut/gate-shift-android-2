@@ -1487,6 +1487,9 @@ function getLevelData(number) {
             const levelData = getLevelData(level);
             const grid = $('grid');
             grid.innerHTML = '';
+            
+            grid.style.setProperty('--board-size', boardSize);
+            $('blocks').style.setProperty('--board-size', boardSize);
 
             for (let index = 0; index < 36; index++) {
 
