@@ -1379,6 +1379,8 @@
                     if (!success) continue;
 
 const obstacleCount =
+    levelNumber >= 60 ? 5 :
+    levelNumber >= 54 ? 4 :
     levelNumber >= 48 ? 3 :
     levelNumber >= 42 ? 2 :
     levelNumber >= 36 ? 1 : 0;
