@@ -2888,7 +2888,8 @@ updateVibrationButton();
             startLevel(unlocked);
         };
 
-        $('exitGame').onclick = () => {
+          $('exitGame').onclick = () => {
+            stopTimer();
             updateHome();
             show('home');
         };
@@ -2907,7 +2908,8 @@ updateVibrationButton();
 
 };
 
-        $('modalHome').onclick = () => {
+          $('modalHome').onclick = () => {
+            stopTimer();
             updateHome();
             show('home');
         };
