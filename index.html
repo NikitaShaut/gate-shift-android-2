@@ -1474,13 +1474,14 @@ if (
     size,
     hint: 'Найди путь для каждого блока к выходу своего цвета.',
                         blocks: mixedBlocks.map(block => [
-                            block.color,
-                            block.x,
-                            block.y,
-                            block.w,
-                            block.h
-                        ]),
-                        gates
+    block.color,
+    block.x,
+    block.y,
+    block.w,
+    block.h
+]),
+obstacles,
+gates
                     };
 
                 }
