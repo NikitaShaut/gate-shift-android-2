@@ -1383,35 +1383,50 @@ const obstacleCount =
     levelNumber >= 42 ? 2 :
     levelNumber >= 36 ? 1 : 0;
 
+
 const obstacles = [];
 
 for (let i = 0; i < obstacleCount; i++) {
 
     for (let attempt = 0; attempt < 100; attempt++) {
 
-        const x = Math.floor(Math.random() * size);
-        const y = Math.floor(Math.random() * size);
+        const length = Math.random() < 0.55 ? 1 : 2;
+        const horizontal = Math.random() < 0.5;
 
-        if (
+        const x = Math.floor(
+            Math.random() * (size - (horizontal ? length : 1) + 1)
+        );
+
+        const y = Math.floor(
+            Math.random() * (size - (horizontal ? 1 : length) + 1)
+        );
+
+        const cells = Array.from({ length }, (_, index) => ({
+            x: x + (horizontal ? index : 0),
+            y: y + (horizontal ? 0 : index)
+        }));
+
+        const canPlace = cells.every(cell =>
             isFree(
-                x,
-                y,
+                cell.x,
+                cell.y,
                 1,
                 1,
                 solvedBlocks,
                 -1,
                 obstacles
             )
-        ) {
+        );
 
-            obstacles.push({ x, y });
+        if (canPlace) {
+            obstacles.push(...cells);
             break;
-
         }
 
     }
 
 }
+
 
                     // Перемешиваем только допустимыми ходами.
                     // Каждый ход можно отменить в обратном порядке.
