@@ -1594,31 +1594,31 @@ if (
 
         function occupied(x, y, width, height, ignore) {
 
-            if (
-                x < 0 ||
-                y < 0 ||
-                x + width > 6 ||
-                y + height > 6
-            ) {
-                return true;
-            }
+    if (
+        x < 0 ||
+        y < 0 ||
+        x + width > boardSize ||
+        y + height > boardSize
+    ) {
+        return true;
+    }
 
-            return blocks.some(block => {
+    return blocks.some(block => {
 
-                if (block.id === ignore) {
-                    return false;
-                }
-
-                return (
-                    x < block.x + block.w &&
-                    x + width > block.x &&
-                    y < block.y + block.h &&
-                    y + height > block.y
-                );
-
-            });
-
+        if (block.id === ignore) {
+            return false;
         }
+
+        return (
+            x < block.x + block.w &&
+            x + width > block.x &&
+            y < block.y + block.h &&
+            y + height > block.y
+        );
+
+    });
+
+}
 
 
         /* ПЕРЕТАСКИВАНИЕ */
