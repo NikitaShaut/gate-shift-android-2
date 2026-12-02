@@ -2006,8 +2006,11 @@ function getLevelData(number) {
             moves = 0;
             drag = null;
 
+            levelFailed = false;
+
             show('game');
             render();
+            startTimer();
 
         }
 
@@ -2669,6 +2672,7 @@ function playVictoryEffect() {
         /* ЗАВЕРШЕНИЕ УРОВНЯ */
 
         function completeLevel() {
+            stopTimer();
             playVictoryEffect();
             vibrate([50, 40, 100]);
             playTone(523, 0.16, 0.06);
@@ -2893,9 +2897,15 @@ updateVibrationButton();
             startLevel(level);
         };
 
-        $('modalNext').onclick = () => {
-            startLevel(level + 1);
-        };
+      $('modalNext').onclick = () => {
+
+    if (levelFailed) {
+        startLevel(level);
+    } else {
+        startLevel(level + 1);
+    }
+
+};
 
         $('modalHome').onclick = () => {
             updateHome();
