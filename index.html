@@ -1234,32 +1234,40 @@
                 return [...array].sort(() => Math.random() - 0.5);
             }
 
-            function isFree(x, y, w, h, list, ignore) {
+            function isFree(x, y, w, h, list, ignore, obstacles = []) {
 
-                if (
-                    x < 0 ||
-                    y < 0 ||
-                    x + w > size ||
-                     y + h > size
-                ) {
-                    return false;
-                }
+    if (
+        x < 0 ||
+        y < 0 ||
+        x + w > size ||
+        y + h > size
+    ) {
+        return false;
+    }
 
-                return !list.some(block => {
+    const overlapsBlock = list.some(block => {
 
-                    if (block.id === ignore) return false;
+        if (block.id === ignore) return false;
 
-                    return (
-                        x < block.x + block.w &&
-                        x + w > block.x &&
-                        y < block.y + block.h &&
-                        y + h > block.y
-                    );
+        return (
+            x < block.x + block.w &&
+            x + w > block.x &&
+            y < block.y + block.h &&
+            y + h > block.y
+        );
 
-                });
+    });
 
-            }
+    if (overlapsBlock) return false;
 
+    return !obstacles.some(obstacle => (
+        x < obstacle.x + 1 &&
+        x + w > obstacle.x &&
+        y < obstacle.y + 1 &&
+        y + h > obstacle.y
+    ));
+
+}
             // Создаём заведомо решённую расстановку
 
             for (
