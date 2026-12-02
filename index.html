@@ -2032,8 +2032,8 @@ function gateAlign(gate, block) {
 
         return (
             touchesEdge &&
-            gate.span === block.h &&
-            gate.pos === block.y
+            block.y >= gate.pos &&
+            block.y + block.h <= gate.pos + gate.span
         );
 
     }
@@ -2044,8 +2044,8 @@ function gateAlign(gate, block) {
 
     return (
         touchesEdge &&
-        gate.span === block.w &&
-        gate.pos === block.x
+        block.x >= gate.pos &&
+        block.x + block.w <= gate.pos + gate.span
     );
 
 }
