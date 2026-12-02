@@ -2261,6 +2261,8 @@ const gate = gates.find(item => {
 
         moves++;
 
+        advanceMovingObstacle();
+
         render();
 
         if (blocks.length === 0) {
@@ -2287,8 +2289,9 @@ const gate = gates.find(item => {
                 block.y !== currentDrag.startBlockY
             ) {
                 moves++;
+                advanceMovingObstacle();
             }
-
+            
             drag = null;
             render();
 
