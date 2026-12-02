@@ -925,6 +925,120 @@
     }
 }
         
+        /* ЭКРАН НАСТРОЕК */
+
+.settings-content {
+    width: 100%;
+    max-width: 520px;
+    margin: auto;
+    padding: 35px 0;
+}
+
+.settings-content h2 {
+    margin: 14px 0 8px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 30px;
+}
+
+.settings-content p {
+    color: #788176;
+    font-size: 14px;
+    margin-bottom: 25px;
+}
+
+.theme-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.theme-option {
+    min-height: 90px;
+    padding: 18px 12px;
+    background: #fff8e9;
+    border: 2px solid #e8dcc5;
+    border-radius: 17px;
+    font-size: 15px;
+    font-weight: 900;
+    transition: 0.2s ease;
+}
+
+.theme-option.active {
+    border-color: var(--orange);
+    box-shadow: 0 0 0 3px #f17b5025;
+}
+
+/* ТЁМНАЯ ТЕМА */
+
+body.dark-theme {
+    --paper: #171d20;
+    --ink: #edf2ed;
+    --muted: #9aa79f;
+    background:
+        radial-gradient(ellipse at 12% 15%, #283b3b 0, transparent 38%),
+        radial-gradient(ellipse at 90% 85%, #242b38 0, transparent 40%),
+        var(--paper);
+    color: var(--ink);
+}
+
+body.dark-theme .pill,
+body.dark-theme .secondary,
+body.dark-theme .tool,
+body.dark-theme .moves,
+body.dark-theme .theme-option {
+    background: #252e30;
+    border-color: #3a4747;
+    color: #edf2ed;
+}
+
+body.dark-theme .subtitle,
+body.dark-theme .instruction,
+body.dark-theme .settings-content p,
+body.dark-theme .modal-card p {
+    color: #a4b0a7;
+}
+
+body.dark-theme .board {
+    background: #303b3c;
+    box-shadow:
+        inset 0 3px 8px #00000055,
+        0 12px 0 #20292a,
+        0 20px 30px #00000040;
+}
+
+body.dark-theme .cell {
+    background: #20292b;
+    box-shadow: inset 0 2px 3px #00000040;
+}
+
+body.dark-theme .art-floor {
+    background: #303a39;
+    box-shadow: 0 12px 0 #202a29;
+}
+
+body.dark-theme .progress-line {
+    background: #303b3c;
+}
+
+body.dark-theme .modal-card {
+    background: #20292b;
+    color: #edf2ed;
+}
+
+body.dark-theme .primary {
+    background: #e8eee8;
+    color: #202a27;
+    box-shadow: 0 6px 0 #aab8ad;
+}
+
+body.dark-theme .primary:active {
+    box-shadow: 0 2px 0 #aab8ad;
+}
+
+body.dark-theme .theme-option.active {
+    border-color: var(--orange);
+}
+        
     </style>
 </head>
 
