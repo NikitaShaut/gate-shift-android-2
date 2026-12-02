@@ -1779,20 +1779,29 @@ blocks.forEach(block => {
         return true;
     }
 
-    return blocks.some(block => {
+    const overlapsBlock = blocks.some(block => {
 
-        if (block.id === ignore) {
-            return false;
-        }
+    if (block.id === ignore) {
+        return false;
+    }
 
-        return (
-            x < block.x + block.w &&
-            x + width > block.x &&
-            y < block.y + block.h &&
-            y + height > block.y
-        );
+    return (
+        x < block.x + block.w &&
+        x + width > block.x &&
+        y < block.y + block.h &&
+        y + height > block.y
+    );
 
-    });
+});
+
+if (overlapsBlock) return true;
+
+return obstacles.some(obstacle => (
+    x < obstacle.x + 1 &&
+    x + width > obstacle.x &&
+    y < obstacle.y + 1 &&
+    y + height > obstacle.y
+));
 
 }
 
