@@ -1932,29 +1932,36 @@ block.y = newY;
             currentDrag.el.classList.remove('dragging');
 
             const rect = $('board').getBoundingClientRect();
-const edge = 30;
+const edge = 40;
 
-const edgeCandidates = [
-    {
-        side: 'left',
-        distance: Math.abs(event.clientX - rect.left)
-    },
-    {
-        side: 'right',
-        distance: Math.abs(rect.right - event.clientX)
-    },
-    {
-        side: 'top',
-        distance: Math.abs(event.clientY - rect.top)
-    },
-    {
-        side: 'bottom',
-        distance: Math.abs(rect.bottom - event.clientY)
+const gate = gates.find(item => {
+
+    if (
+        item.color !== block.color ||
+        !gateAlign(item, block)
+    ) {
+        return false;
     }
-]
-.filter(item => item.distance <= edge)
-.sort((a, b) => a.distance - b.distance);
 
+    if (item.side === 'left') {
+        return event.clientX <= rect.left + edge;
+    }
+
+    if (item.side === 'right') {
+        return event.clientX >= rect.right - edge;
+    }
+
+    if (item.side === 'top') {
+        return event.clientY <= rect.top + edge;
+    }
+
+    if (item.side === 'bottom') {
+        return event.clientY >= rect.bottom - edge;
+    }
+
+    return false;
+
+});
 const gate = edgeCandidates
     .map(candidate => {
         return gates.find(item =>
