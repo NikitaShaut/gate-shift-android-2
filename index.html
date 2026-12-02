@@ -1943,7 +1943,6 @@ function advanceMovingObstacle() {
         /* ПЕРЕТАСКИВАНИЕ */
 
 function beginDrag(event) {
-
     if (drag) return;
 
     event.preventDefault();
@@ -1957,32 +1956,30 @@ function beginDrag(event) {
     if (!block) return;
 
     drag = {
-    id: block.id,
+        id: block.id,
+        pointerId: event.pointerId,
 
-    startX: event.clientX,
-    startY: event.clientY,
+        startX: event.clientX,
+        startY: event.clientY,
 
-    startBlockX: block.x,
-    startBlockY: block.y,
+        startBlockX: block.x,
+        startBlockY: block.y,
 
-    axisStartX: event.clientX,
-    axisStartY: event.clientY,
+        axisStartX: event.clientX,
+        axisStartY: event.clientY,
 
-    origX: block.x,
-    origY: block.y,
+        origX: block.x,
+        origY: block.y,
 
-    axis: null,
-    el: element
-};
+        axis: null,
+        el: element
+    };
 
     element.classList.add('dragging');
-    element.setPointerCapture(event.pointerId);
 
-    element.addEventListener('pointermove', moveDrag);
-    element.addEventListener('pointerup', endDrag, { once: true });
-    element.addEventListener('pointercancel', endDrag, { once: true });
-    element.addEventListener('lostpointercapture', endDrag, { once: true });
-
+    window.addEventListener('pointermove', moveDrag);
+    window.addEventListener('pointerup', endDrag);
+    window.addEventListener('pointercancel', endDrag);
 }
 
 
