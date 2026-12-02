@@ -1786,19 +1786,23 @@ function moveDrag(event) {
 
     }
 
-    // Восстанавливаем найденный маршрут
+// Двигаем блок только на один шаг по найденному маршруту
 
-    let pathKey = targetKey;
+const startKey = `${block.x},${block.y}`;
 
-    while (visited.get(pathKey) !== null) {
-        const previous = visited.get(pathKey);
-        pathKey = previous;
-    }
+let nextKey = targetKey;
 
-    const [newX, newY] = targetKey.split(',').map(Number);
+while (
+    visited.get(nextKey) !== startKey &&
+    visited.get(nextKey) !== null
+) {
+    nextKey = visited.get(nextKey);
+}
 
-    block.x = newX;
-    block.y = newY;
+const [newX, newY] = nextKey.split(',').map(Number);
+
+block.x = newX;
+block.y = newY;
 
     const offsetX = Math.max(
         -cellStep * 0.45,
