@@ -1133,6 +1133,223 @@
         ];
 
 
+
+        /* ГЕНЕРАТОР БЕСКОНЕЧНЫХ УРОВНЕЙ */
+
+        const generatedLevels = {};
+
+        function generateLevel(levelNumber) {
+
+            const colors = Object.keys(COLORS);
+
+            const desiredCount = Math.min(
+                2 + Math.floor((levelNumber - 1) / 4),
+                6
+            );
+
+            const scrambleSteps = Math.min(
+                12 + (levelNumber - 11) * 2,
+                70
+            );
+
+            function randomItem(array) {
+                return array[Math.floor(Math.random() * array.length)];
+            }
+
+            function shuffle(array) {
+                return [...array].sort(() => Math.random() - 0.5);
+            }
+
+            function isFree(x, y, w, h, list, ignore) {
+
+                if (
+                    x < 0 ||
+                    y < 0 ||
+                    x + w > 6 ||
+                    y + h > 6
+                ) {
+                    return false;
+                }
+
+                return !list.some(block => {
+
+                    if (block.id === ignore) return false;
+
+                    return (
+                        x < block.x + block.w &&
+                        x + w > block.x &&
+                        y < block.y + block.h &&
+                        y + h > block.y
+                    );
+
+                });
+
+            }
+
+            // Создаём заведомо решённую расстановку
+
+            for (
+                let count = desiredCount;
+                count >= 2;
+                count--
+            ) {
+
+                for (let attempt = 0; attempt < 500; attempt++) {
+
+                    const solvedBlocks = [];
+                    const gates = [];
+                    const availableColors = shuffle(colors);
+
+                    let success = true;
+
+                    for (let i = 0; i < count; i++) {
+
+                        const color = availableColors[i];
+
+                        const shapes = [
+                            [1, 1],
+                            [2, 1],
+                            [1, 2],
+                            [2, 2]
+                        ];
+
+                        const shape = randomItem(shapes);
+                        const w = shape[0];
+                        const h = shape[1];
+
+                        const side = randomItem([
+                            'left',
+                            'right',
+                            'top',
+                            'bottom'
+                        ]);
+
+                        let x;
+                        let y;
+
+                        if (side === 'left') {
+                            x = 0;
+                            y = Math.floor(Math.random() * (7 - h));
+                        } else if (side === 'right') {
+                            x = 6 - w;
+                            y = Math.floor(Math.random() * (7 - h));
+                        } else if (side === 'top') {
+                            x = Math.floor(Math.random() * (7 - w));
+                            y = 0;
+                        } else {
+                            x = Math.floor(Math.random() * (7 - w));
+                            y = 6 - h;
+                        }
+
+                        if (!isFree(x, y, w, h, solvedBlocks, -1)) {
+                            success = false;
+                            break;
+                        }
+
+                        solvedBlocks.push({
+                            id: i,
+                            color,
+                            x,
+                            y,
+                            w,
+                            h
+                        });
+
+                        gates.push([
+                            color,
+                            side,
+                            side === 'left' || side === 'right' ? y : x
+                        ]);
+
+                    }
+
+                    if (!success) continue;
+
+                    // Перемешиваем только допустимыми ходами.
+                    // Каждый ход можно отменить в обратном порядке.
+
+                    const mixedBlocks = solvedBlocks.map(block => ({
+                        ...block
+                    }));
+
+                    const movedBlocks = new Set();
+
+                    for (let step = 0; step < scrambleSteps; step++) {
+
+                        let moved = false;
+
+                        for (let attemptMove = 0; attemptMove < 80; attemptMove++) {
+
+                            const block = randomItem(mixedBlocks);
+
+                            const directions = shuffle([
+                                [1, 0],
+                                [-1, 0],
+                                [0, 1],
+                                [0, -1]
+                            ]);
+
+                            for (const direction of directions) {
+
+                                const nextX = block.x + direction[0];
+                                const nextY = block.y + direction[1];
+
+                                if (
+                                    isFree(
+                                        nextX,
+                                        nextY,
+                                        block.w,
+                                        block.h,
+                                        mixedBlocks,
+                                        block.id
+                                    )
+                                ) {
+
+                                    block.x = nextX;
+                                    block.y = nextY;
+
+                                    movedBlocks.add(block.id);
+                                    moved = true;
+                                    break;
+
+                                }
+
+                            }
+
+                            if (moved) break;
+
+                        }
+
+                    }
+
+                    // Не выдаём слишком простую или пустую расстановку
+
+                    if (movedBlocks.size < count) continue;
+
+                    return {
+                        name: 'Новый маршрут',
+                        hint: 'Найди путь для каждого блока к выходу своего цвета.',
+                        blocks: mixedBlocks.map(block => [
+                            block.color,
+                            block.x,
+                            block.y,
+                            block.w,
+                            block.h
+                        ]),
+                        gates
+                    };
+
+                }
+
+            }
+
+            // Запасной вариант: повторная генерация
+
+            return generateLevel(levelNumber);
+
+        }
+
+
         /* ПЕРЕМЕННЫЕ */
 
         const $ = id => document.getElementById(id);
