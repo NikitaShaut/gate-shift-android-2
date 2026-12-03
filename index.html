@@ -2404,9 +2404,7 @@ for (
     trial++
 ) {
 
-        const blocker = randomItem(
-            mixedBlocks.filter(item => item.id !== chainTarget.id)
-        );
+        const blocker = blockerCandidates[trial % blockerCandidates.length];
 
         if (!blocker) break;
 
