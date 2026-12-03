@@ -1989,6 +1989,45 @@ const nextEdgeDistance = Math.min(
     size - (nextY + block.h)
 );
 
+let narrowPassages = 0;
+
+mixedBlocks.forEach(other => {
+
+    if (other.id === block.id) return;
+
+    const gapX = Math.max(
+        0,
+        other.x - (nextX + block.w),
+        nextX - (other.x + other.w)
+    );
+
+    const gapY = Math.max(
+        0,
+        other.y - (nextY + block.h),
+        nextY - (other.y + other.h)
+    );
+
+    const overlapX = Math.max(
+        0,
+        Math.min(nextX + block.w, other.x + other.w) -
+        Math.max(nextX, other.x)
+    );
+
+    const overlapY = Math.max(
+        0,
+        Math.min(nextY + block.h, other.y + other.h) -
+        Math.max(nextY, other.y)
+    );
+
+    if (gapX === 1 && overlapY > 0) {
+        narrowPassages += overlapY;
+    }
+
+    if (gapY === 1 && overlapX > 0) {
+        narrowPassages += overlapX;
+    }
+});
+
 let formationScore = 0;
 
 if (formationMode === 'compact') {
@@ -2005,8 +2044,8 @@ if (formationMode === 'edge') {
 
 if (formationMode === 'corridor') {
     formationScore =
-        nearbyBlocks * 2.5 +
-        Math.random() * 2;
+        nearbyBlocks * 1.5 +
+        narrowPassages * 3;
 }
 
 if (formationMode === 'center') {
