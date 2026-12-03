@@ -179,9 +179,25 @@
 
         /* ГЛАВНОЕ МЕНЮ */
 
-        #home {
-            overflow: hidden;
-        }
+   #home {
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+.home-achievements {
+    flex-shrink: 0;
+    width: 100%;
+    max-width: 650px;
+    margin: 0 auto 18px;
+}
+
+.home-achievements .achievement-grid {
+    margin-top: 10px;
+}
+
+.home-achievements .achievement-card {
+    padding: 11px 12px;
+}
 
         #home .topline {
             animation: slideDown 0.65s 0.05s both;
