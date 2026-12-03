@@ -558,6 +558,31 @@
         .blocks {
             pointer-events: none;
         }
+        
+        .switch-cell {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9px;
+    background: radial-gradient(
+        circle,
+        #fff2a8 0%,
+        #f5c84b 45%,
+        #a96d20 100%
+    );
+    box-shadow:
+        0 0 8px #ffd45a,
+        0 0 18px #ffbd3b99,
+        inset 0 2px 4px #ffffffaa;
+    pointer-events: none;
+}
+
+.switch-cell span {
+    font-size: clamp(14px, 3vw, 22px);
+    filter: drop-shadow(0 1px 2px #704313);
+}
 
 .obstacle {
     position: relative;
