@@ -1895,6 +1895,13 @@ const mixedBlocks = solvedBlocks.map(block => ({
     ...block
 }));
 
+const formationMode = randomItem([
+    'compact',
+    'edge',
+    'corridor',
+    'center'
+]);
+
 const lastPositions = new Map();
 
 for (let step = 0; step < scrambleSteps; step++) {
@@ -1968,10 +1975,47 @@ for (let step = 0; step < scrambleSteps; step++) {
                 }
             });
 
-            const score =
-                (currentCenterDistance - nextCenterDistance) * 2 +
-                nearbyBlocks * 1.5 +
-                Math.random();
+            const currentEdgeDistance = Math.min(
+    block.x,
+    block.y,
+    size - (block.x + block.w),
+    size - (block.y + block.h)
+);
+
+const nextEdgeDistance = Math.min(
+    nextX,
+    nextY,
+    size - (nextX + block.w),
+    size - (nextY + block.h)
+);
+
+let formationScore = 0;
+
+if (formationMode === 'compact') {
+    formationScore =
+        nearbyBlocks * 2 +
+        (currentCenterDistance - nextCenterDistance) * 1.5;
+}
+
+if (formationMode === 'edge') {
+    formationScore =
+        (currentEdgeDistance - nextEdgeDistance) * 3 +
+        nearbyBlocks;
+}
+
+if (formationMode === 'corridor') {
+    formationScore =
+        nearbyBlocks * 2.5 +
+        Math.random() * 2;
+}
+
+if (formationMode === 'center') {
+    formationScore =
+        (currentCenterDistance - nextCenterDistance) * 3 +
+        nearbyBlocks * 0.5;
+}
+
+const score = formationScore + Math.random();
 
             candidates.push({
                 block,
