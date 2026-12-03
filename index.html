@@ -2390,22 +2390,59 @@ if (blockedPaths < requiredBlockedPaths) {
 
 let movingObstacle = null;
 
-                    return {
+let switchCell = null;
+let lockedGateColor = null;
+
+if (levelNumber >= 150) {
+
+    const freeCells = [];
+
+    for (let y = 0; y < size; y++) {
+        for (let x = 0; x < size; x++) {
+
+            const occupiedByBlock = mixedBlocks.some(block =>
+                x >= block.x &&
+                x < block.x + block.w &&
+                y >= block.y &&
+                y < block.y + block.h
+            );
+
+            const occupiedByObstacle = obstacles.some(obstacle =>
+                obstacle.x === x &&
+                obstacle.y === y
+            );
+
+            if (!occupiedByBlock && !occupiedByObstacle) {
+                freeCells.push({ x, y });
+            }
+        }
+    }
+
+    if (freeCells.length > 0) {
+        switchCell = randomItem(freeCells);
+        lockedGateColor = randomItem(gates)[0];
+    }
+}
+
+return {
     name: 'Новый маршрут',
     size,
-    hint: 'Найди путь для каждого блока к выходу своего цвета.',
-                        blocks: mixedBlocks.map(block => [
-    block.color,
-    block.x,
-    block.y,
-    block.w,
-    block.h
-]),
-obstacles,
-movingObstacle,
-gates
-                    };
-
+    hint: switchCell
+        ? 'Найди переключатель и открой закрытый выход.'
+        : 'Найди путь для каждого блока к выходу своего цвета.',
+    blocks: mixedBlocks.map(block => [
+        block.color,
+        block.x,
+        block.y,
+        block.w,
+        block.h
+    ]),
+    obstacles,
+    movingObstacle,
+    gates,
+    switchCell,
+    lockedGateColor
+};
                 }
 
             }
