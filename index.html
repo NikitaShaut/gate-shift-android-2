@@ -1786,6 +1786,7 @@ const uniqueShapes = new Set(
 ).size;
 
 const requiredArea =
+    levelNumber >= 170 ? 0.42 :
     levelNumber >= 120 ? 0.35 :
     levelNumber >= 100 ? 0.35 :
     levelNumber >= 48 ? 0.30 :
