@@ -2510,6 +2510,24 @@ blocker.x = nextX;
             );
     });
 
+if (
+    targetBlocked &&
+    blockerCanEscape &&
+    (levelNumber < 200 || createsExtraBlock)
+) {
+    chainTarget = blocker;
+    placed = true;
+    break;
+}
+
+blocker.x = oldX;
+blocker.y = oldY;
+        }
+    }
+
+    if (!placed) break;
+}
+
 // Перепроверяем количество блоков у выходов
 
 const finalBlocksAtExit = mixedBlocks.filter(block => {
