@@ -2899,6 +2899,11 @@ if (number === 126) {
             movingObstaclePosition = 0;
             switchCell = data.switchCell || null;
             lockedGateColor = data.lockedGateColor || null;
+            
+            switchCells = data.switchCells || (switchCell ? [switchCell] : []);
+            lockedGateColors = data.lockedGateColors || (lockedGateColor ? [lockedGateColor] : []);
+            activatedSwitches = [];
+            
             switchActivated = false;
             gates = data.gates.map(gate => {
 
