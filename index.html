@@ -1535,6 +1535,73 @@ body.dark-theme .theme-option.active {
     ));
 
 }
+
+function canReachGate(block, allBlocks, gate, obstacles) {
+
+    const queue = [{ x: block.x, y: block.y }];
+    const visited = new Set([`${block.x},${block.y}`]);
+
+    const side = gate[1];
+    const pos = gate[2];
+
+    function reached(x, y) {
+        if (side === 'left') {
+            return x === 0 &&
+                y >= pos &&
+                y + block.h <= pos + block.h;
+        }
+
+        if (side === 'right') {
+            return x + block.w === size &&
+                y >= pos &&
+                y + block.h <= pos + block.h;
+        }
+
+        if (side === 'top') {
+            return y === 0 &&
+                x >= pos &&
+                x + block.w <= pos + block.w;
+        }
+
+        return y + block.h === size &&
+            x >= pos &&
+            x + block.w <= pos + block.w;
+    }
+
+    while (queue.length) {
+
+        const current = queue.shift();
+
+        if (reached(current.x, current.y)) {
+            return true;
+        }
+
+        for (const [dx, dy] of [
+            [1, 0], [-1, 0], [0, 1], [0, -1]
+        ]) {
+
+            const x = current.x + dx;
+            const y = current.y + dy;
+            const key = `${x},${y}`;
+
+            if (visited.has(key)) continue;
+
+            if (!isFree(
+                x, y,
+                block.w, block.h,
+                allBlocks,
+                block.id,
+                obstacles
+            )) continue;
+
+            visited.add(key);
+            queue.push({ x, y });
+        }
+    }
+
+    return false;
+}
+
             // Создаём заведомо решённую расстановку
 
             for (
