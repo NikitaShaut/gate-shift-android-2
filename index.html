@@ -1856,7 +1856,7 @@ if (levelNumber >= 120) {
 
                     }
 
-                    // Проверяем сложность перемешивания
+             // Проверяем сложность перемешивания
 
 const displacedBlocks = mixedBlocks.filter((block, index) => {
     return (
@@ -1871,17 +1871,127 @@ const totalDistance = mixedBlocks.reduce((total, block, index) => {
         Math.abs(block.y - solvedBlocks[index].y);
 }, 0);
 
-// Большинство блоков должны изменить положение,
-// а суммарное смещение должно быть достаточно большим
+// Не допускаем блоки, которые уже могут выйти
+
+const blocksAtExit = mixedBlocks.filter(block => {
+
+    const gate = gates.find(item => item[3] === block.id);
+    if (!gate) return false;
+
+    const side = gate[1];
+    const pos = gate[2];
+
+    if (side === 'left') {
+        return block.x === 0 &&
+            block.y >= pos &&
+            block.y + block.h <= pos + block.h;
+    }
+
+    if (side === 'right') {
+        return block.x + block.w === size &&
+            block.y >= pos &&
+            block.y + block.h <= pos + block.h;
+    }
+
+    if (side === 'top') {
+        return block.y === 0 &&
+            block.x >= pos &&
+            block.x + block.w <= pos + block.w;
+    }
+
+    return block.y + block.h === size &&
+        block.x >= pos &&
+        block.x + block.w <= pos + block.w;
+}).length;
+
+// Считаем блоки, которым мешают другие фигуры
+// или неподвижные препятствия
+
+let blockedPaths = 0;
+
+mixedBlocks.forEach(block => {
+
+    const gate = gates.find(item => item[3] === block.id);
+    if (!gate) return;
+
+    const side = gate[1];
+
+    const blockedByBlock = mixedBlocks.some(other => {
+
+        if (other.id === block.id) return false;
+
+        if (side === 'left') {
+            return other.x < block.x &&
+                other.x + other.w > 0 &&
+                other.y < block.y + block.h &&
+                other.y + other.h > block.y;
+        }
+
+        if (side === 'right') {
+            return other.x >= block.x + block.w &&
+                other.x < size &&
+                other.y < block.y + block.h &&
+                other.y + other.h > block.y;
+        }
+
+        if (side === 'top') {
+            return other.y < block.y &&
+                other.y + other.h > 0 &&
+                other.x < block.x + block.w &&
+                other.x + other.w > block.x;
+        }
+
+        return other.y >= block.y + block.h &&
+            other.y < size &&
+            other.x < block.x + block.w &&
+            other.x + other.w > block.x;
+    });
+
+    const blockedByObstacle = obstacles.some(obstacle => {
+
+        if (side === 'left') {
+            return obstacle.x < block.x &&
+                obstacle.y >= block.y &&
+                obstacle.y < block.y + block.h;
+        }
+
+        if (side === 'right') {
+            return obstacle.x >= block.x + block.w &&
+                obstacle.y >= block.y &&
+                obstacle.y < block.y + block.h;
+        }
+
+        if (side === 'top') {
+            return obstacle.y < block.y &&
+                obstacle.x >= block.x &&
+                obstacle.x < block.x + block.w;
+        }
+
+        return obstacle.y >= block.y + block.h &&
+            obstacle.x >= block.x &&
+            obstacle.x < block.x + block.w;
+    });
+
+    if (blockedByBlock || blockedByObstacle) {
+        blockedPaths++;
+    }
+});
+
+const requiredBlockedPaths =
+    levelNumber >= 120 ? Math.ceil(count * 0.65) :
+    levelNumber >= 60 ? Math.ceil(count * 0.55) :
+    levelNumber >= 30 ? Math.ceil(count * 0.45) :
+    0;
 
 if (
     displacedBlocks < Math.ceil(count * 0.75) ||
     movedBlocks.size < Math.ceil(count * 0.75) ||
-    totalDistance < count * 2
+    totalDistance < count * 2 ||
+    blocksAtExit > 0 ||
+    blockedPaths < requiredBlockedPaths
 ) {
     continue;
 }
-
 
 
 let movingObstacle = null;
