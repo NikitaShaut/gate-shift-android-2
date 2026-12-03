@@ -2382,7 +2382,7 @@ for (const candidate of shuffle(mixedBlocks)) {
 
 for (
     let chainStep = 0;
-    chainStep < Math.min(3, count - 1) && chainTarget;
+    chainStep < Math.min(levelNumber >= 200 ? 5 : 3, count - 1) && chainTarget;
     chainStep++
 ) {
 
