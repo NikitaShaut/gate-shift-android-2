@@ -2528,16 +2528,28 @@ if (levelNumber >= 150) {
     }
 
     const switchCount = levelNumber >= 170 ? 2 : 1;
+        const switchCount = levelNumber >= 170 ? 2 : 1;
     const availableColors = [...new Set(gates.map(gate => gate[0]))];
+
+    const switchCandidates = levelNumber >= 170
+        ? freeCells.filter(cell =>
+            mixedBlocks.some(block =>
+                canReachSwitch(block, mixedBlocks, cell, obstacles)
+            )
+        )
+        : freeCells;
 
     for (let i = 0; i < switchCount; i++) {
 
-        if (freeCells.length === 0 || availableColors.length === 0) {
+        if (
+            switchCandidates.length === 0 ||
+            availableColors.length === 0
+        ) {
             break;
         }
 
-        const cellIndex = Math.floor(Math.random() * freeCells.length);
-        switchCells.push(freeCells.splice(cellIndex, 1)[0]);
+        const cellIndex = Math.floor(Math.random() * switchCandidates.length);
+        switchCells.push(switchCandidates.splice(cellIndex, 1)[0]);
 
         const colorIndex = Math.floor(Math.random() * availableColors.length);
         lockedGateColors.push(availableColors.splice(colorIndex, 1)[0]);
@@ -2545,19 +2557,6 @@ if (levelNumber >= 150) {
 
     switchCell = switchCells[0] || null;
     lockedGateColor = lockedGateColors[0] || null;
-    if (levelNumber >= 170) {
-
-    const bothSwitchesReachable = switchCells.length === 2 &&
-        switchCells.every(cell =>
-            mixedBlocks.some(block =>
-                canReachSwitch(block, mixedBlocks, cell, obstacles)
-            )
-        );
-
-    if (!bothSwitchesReachable) {
-        continue;
-    }
-}
 }
 
 return {
