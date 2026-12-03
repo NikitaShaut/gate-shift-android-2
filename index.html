@@ -1663,9 +1663,7 @@ function canReachGate(block, allBlocks, gate, obstacles) {
                             ];
                         }
 
-                        const shape = shapes[
-                            (i + levelNumber) % shapes.length
-                        ];
+                        const shape = randomItem(shapes);
 
                         const w = shape[0];
                         const h = shape[1];
