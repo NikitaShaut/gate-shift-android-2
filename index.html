@@ -2481,6 +2481,9 @@ return {
         let obstacles = [];
         let movingObstaclePath = null;
         let movingObstaclePosition = 0;
+        let switchCell = null;
+        let lockedGateColor = null;
+        let switchActivated = false;
         let moves = 0;
         let drag = null;
         let timerInterval = null;
@@ -2812,7 +2815,9 @@ if (number === 126) {
             obstacles = data.obstacles || [];
             movingObstaclePath = data.movingObstacle || null;
             movingObstaclePosition = 0;
-
+            switchCell = data.switchCell || null;
+            lockedGateColor = data.lockedGateColor || null;
+            switchActivated = false;
             gates = data.gates.map(gate => {
 
     const sourceIndex = Number.isInteger(gate[3])
