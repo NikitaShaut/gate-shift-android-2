@@ -2015,10 +2015,25 @@ const requiredBlockedPaths =
     levelNumber >= 30 ? Math.ceil(count * 0.45) :
     0;
 
+const requiredDisplaced =
+    levelNumber >= 120 ? 0.7 :
+    levelNumber >= 60 ? 0.6 :
+    0.4;
+
+const requiredDistance =
+    levelNumber >= 120 ? count * 2.5 :
+    levelNumber >= 60 ? count * 2 :
+    count;
+
+const allowedAtExit =
+    levelNumber >= 120 ? 0.2 :
+    levelNumber >= 60 ? 0.3 :
+    0.5;
+
 if (
-    displacedBlocks < Math.ceil(count * 0.4) ||
-    totalDistance < count ||
-    blocksAtExit > Math.floor(count * 0.5) ||
+    displacedBlocks < Math.ceil(count * requiredDisplaced) ||
+    totalDistance < requiredDistance ||
+    blocksAtExit > Math.floor(count * allowedAtExit) ||
     blockedPaths < requiredBlockedPaths
 ) {
     continue;
