@@ -536,13 +536,26 @@
         }
 
 .gate.locked {
-    opacity: 0.9;
+    opacity: 1;
     filter: none;
     box-shadow:
         0 0 0 3px #ffffff90,
         0 0 12px var(--gate);
 }
 
+.gate.locked::after {
+    content: "🔒";
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    line-height: 1;
+    background: #20252299;
+    border-radius: 6px;
+    text-shadow: 0 1px 3px #000;
+}
         .gate.left {
             left: -9px;
         }
