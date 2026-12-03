@@ -2024,6 +2024,53 @@ function getLevelData(number) {
             ]
         };
     }
+    
+    
+        // Сложный тестовый уровень 118
+    if (number === 118) {
+        return {
+            name: 'Лабиринт',
+            size: 8,
+            hint: 'Фигуры мешают друг другу. Сначала освободи пространство.',
+
+            blocks: [
+                ['coral', 0, 0, 2, 2],
+                ['teal', 2, 0, 2, 2],
+                ['yellow', 4, 0, 2, 2],
+                ['blue', 6, 0, 2, 2],
+
+                ['pink', 0, 2, 2, 2],
+                ['green', 2, 2, 2, 2],
+                ['violet', 4, 2, 2, 2],
+                ['cyan', 6, 2, 2, 2],
+
+                ['lime', 0, 4, 2, 2],
+                ['red', 2, 4, 2, 2],
+                ['orange', 4, 4, 2, 2],
+                ['purple', 6, 4, 2, 2]
+            ],
+
+            obstacles: [],
+
+            gates: [
+                ['coral', 'right', 2],
+                ['teal', 'bottom', 6],
+                ['yellow', 'left', 6],
+                ['blue', 'bottom', 0],
+
+                ['pink', 'top', 6],
+                ['green', 'right', 0],
+                ['violet', 'bottom', 2],
+                ['cyan', 'left', 2],
+
+                ['lime', 'top', 0],
+                ['red', 'right', 6],
+                ['orange', 'top', 2],
+                ['purple', 'left', 0]
+            ]
+        };
+    }
+    
 
     if (number <= LEVELS.length) {
         return LEVELS[number - 1];
