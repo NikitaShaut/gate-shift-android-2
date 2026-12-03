@@ -2394,7 +2394,11 @@ for (
 
     let placed = false;
 
-    for (
+const blockerCandidates = shuffle(
+    mixedBlocks.filter(item => item.id !== chainTarget.id)
+);
+
+for (
     let trial = 0;
     trial < (levelNumber >= 200 ? 28 : 16) && !placed;
     trial++
