@@ -2012,7 +2012,7 @@ if (
     displacedBlocks < Math.ceil(count * 0.4) ||
     totalDistance < count ||
     blocksAtExit > Math.floor(count * 0.5) ||
-    blockedPaths < Math.ceil(count * 0.2)
+    blockedPaths < requiredBlockedPaths
 ) {
     continue;
 }
