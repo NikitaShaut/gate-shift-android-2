@@ -2545,6 +2545,19 @@ if (levelNumber >= 150) {
 
     switchCell = switchCells[0] || null;
     lockedGateColor = lockedGateColors[0] || null;
+    if (levelNumber >= 170) {
+
+    const bothSwitchesReachable = switchCells.length === 2 &&
+        switchCells.every(cell =>
+            mixedBlocks.some(block =>
+                canReachSwitch(block, mixedBlocks, cell, obstacles)
+            )
+        );
+
+    if (!bothSwitchesReachable) {
+        continue;
+    }
+}
 }
 
 return {
