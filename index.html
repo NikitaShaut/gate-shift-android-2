@@ -1732,7 +1732,62 @@ if (levelNumber >= 60) {
 
 }
 
+// Неровные края поля: разные вырезы на каждом уровне
+if (levelNumber >= 120) {
 
+    const edgePatterns = [
+        [{x:0,y:0}, {x:1,y:0}, {x:0,y:1}],
+        [{x:7,y:0}, {x:6,y:0}, {x:7,y:1}],
+        [{x:0,y:7}, {x:1,y:7}, {x:0,y:6}],
+        [{x:7,y:7}, {x:6,y:7}, {x:7,y:6}],
+        [{x:0,y:3}, {x:0,y:4}, {x:1,y:4}],
+        [{x:7,y:3}, {x:7,y:4}, {x:6,y:3}],
+        [{x:3,y:0}, {x:4,y:0}, {x:4,y:1}],
+        [{x:3,y:7}, {x:4,y:7}, {x:3,y:6}]
+    ];
+
+    const pattern = edgePatterns[
+        (levelNumber - 120) % edgePatterns.length
+    ];
+
+    pattern.forEach(cell => {
+
+        const blockedByGate = gates.some(gate => {
+            const source = solvedBlocks[gate[3]];
+            if (!source) return false;
+
+            if (gate[1] === 'top' && cell.y === 0) {
+                return cell.x >= gate[2] &&
+                    cell.x < gate[2] + source.w;
+            }
+
+            if (gate[1] === 'bottom' && cell.y === size - 1) {
+                return cell.x >= gate[2] &&
+                    cell.x < gate[2] + source.w;
+            }
+
+            if (gate[1] === 'left' && cell.x === 0) {
+                return cell.y >= gate[2] &&
+                    cell.y < gate[2] + source.h;
+            }
+
+            if (gate[1] === 'right' && cell.x === size - 1) {
+                return cell.y >= gate[2] &&
+                    cell.y < gate[2] + source.h;
+            }
+
+            return false;
+        });
+
+        if (
+            !blockedByGate &&
+            isFree(cell.x, cell.y, 1, 1, solvedBlocks, -1, obstacles)
+        ) {
+            obstacles.push(cell);
+        }
+
+    });
+}
 
                     // Перемешиваем только допустимыми ходами.
                     // Каждый ход можно отменить в обратном порядке.
