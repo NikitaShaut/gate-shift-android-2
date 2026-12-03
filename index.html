@@ -1984,11 +1984,10 @@ const requiredBlockedPaths =
     0;
 
 if (
-    displacedBlocks < Math.ceil(count * 0.75) ||
-    movedBlocks.size < Math.ceil(count * 0.75) ||
-    totalDistance < count * 2 ||
-    blocksAtExit > 0 ||
-    blockedPaths < requiredBlockedPaths
+    displacedBlocks < Math.ceil(count * 0.4) ||
+    totalDistance < count ||
+    blocksAtExit > Math.floor(count * 0.5) ||
+    blockedPaths < Math.ceil(count * 0.2)
 ) {
     continue;
 }
