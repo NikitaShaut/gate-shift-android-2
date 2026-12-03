@@ -1661,6 +1661,50 @@ function canReachGate(block, allBlocks, gate, obstacles) {
     return false;
 }
 
+function canReachSwitch(block, allBlocks, target, obstacles) {
+
+    const queue = [{ x: block.x, y: block.y }];
+    const visited = new Set([`${block.x},${block.y}`]);
+
+    while (queue.length) {
+
+        const current = queue.shift();
+
+        if (
+            target.x >= current.x &&
+            target.x < current.x + block.w &&
+            target.y >= current.y &&
+            target.y < current.y + block.h
+        ) {
+            return true;
+        }
+
+        for (const [dx, dy] of [
+            [1, 0], [-1, 0], [0, 1], [0, -1]
+        ]) {
+
+            const x = current.x + dx;
+            const y = current.y + dy;
+            const key = `${x},${y}`;
+
+            if (visited.has(key)) continue;
+
+            if (!isFree(
+                x, y,
+                block.w, block.h,
+                allBlocks,
+                block.id,
+                obstacles
+            )) continue;
+
+            visited.add(key);
+            queue.push({ x, y });
+        }
+    }
+
+    return false;
+}
+
             // Создаём заведомо решённую расстановку
 
             for (
