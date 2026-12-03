@@ -2072,6 +2072,53 @@ function getLevelData(number) {
     }
     
 
+    // Уровень 119 — разные размеры фигур
+    if (number === 119) {
+        return {
+            name: 'Переплетение',
+            size: 8,
+            hint: 'Фигуры разного размера. Освобождай место для манёвра.',
+
+            blocks: [
+                ['coral', 0, 0, 2, 2],
+                ['teal', 0, 2, 2, 2],
+                ['yellow', 0, 4, 2, 2],
+
+                ['blue', 2, 0, 3, 3],
+                ['pink', 2, 3, 3, 2],
+                ['green', 2, 5, 3, 2],
+
+                ['violet', 5, 0, 1, 2],
+                ['cyan', 5, 2, 1, 2],
+                ['lime', 5, 4, 1, 1],
+                ['red', 5, 5, 1, 1],
+
+                ['orange', 6, 0, 2, 3],
+                ['purple', 6, 3, 2, 3]
+            ],
+
+            obstacles: [],
+
+            gates: [
+                ['coral', 'left', 0],
+                ['teal', 'left', 2],
+                ['yellow', 'left', 4],
+                ['green', 'left', 6],
+
+                ['orange', 'right', 0],
+                ['purple', 'right', 4],
+
+                ['blue', 'top', 0],
+                ['violet', 'top', 3],
+                ['cyan', 'top', 4],
+
+                ['pink', 'bottom', 0],
+                ['lime', 'bottom', 3],
+                ['red', 'bottom', 4]
+            ]
+        };
+    }
+
     if (number <= LEVELS.length) {
         return LEVELS[number - 1];
     }
