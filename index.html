@@ -2270,11 +2270,22 @@ function getLevelData(number) {
 
             for (let index = 0; index < boardSize * boardSize; index++) {
 
-                const cell = document.createElement('div');
-                cell.className = 'cell';
-                grid.appendChild(cell);
+    const x = index % boardSize;
+    const y = Math.floor(index / boardSize);
 
-            }
+    const cell = document.createElement('div');
+
+    const isCutout = obstacles.some(obstacle =>
+        obstacle.cutout &&
+        obstacle.x === x &&
+        obstacle.y === y
+    );
+
+    cell.className = isCutout ? 'cell cutout' : 'cell';
+
+    grid.appendChild(cell);
+
+}
 
             $('levelTitle').textContent =
                 'Уровень ' + String(level).padStart(2, '0');
