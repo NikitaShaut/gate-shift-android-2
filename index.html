@@ -2490,30 +2490,25 @@ blocker.x = nextX;
             );
             
             const createsExtraBlock = levelNumber >= 200 &&
-    mixedBlocks.some(other =>
-        other.id !== blocker.id &&
-        other.id !== chainTarget.id &&
-        canReachGate(
-            other,
-            mixedBlocks,
-            gates.find(gate => gate[3] === other.id),
-            obstacles
-        ) === false
-    );
+    mixedBlocks.some(other => {
+        if (
+            other.id === blocker.id ||
+            other.id === chainTarget.id ||
+            previouslyBlockedOthers.has(other.id)
+        ) return false;
 
-            if (targetBlocked && blockerCanEscape) {
-                chainTarget = blocker;
-                placed = true;
-                break;
-            }
+        const otherGate = gates.find(
+            gate => gate[3] === other.id
+        );
 
-            blocker.x = oldX;
-            blocker.y = oldY;
-        }
-    }
-
-    if (!placed) break;
-}
+        return otherGate &&
+            !canReachGate(
+                other,
+                mixedBlocks,
+                otherGate,
+                obstacles
+            );
+    });
 
 // Перепроверяем количество блоков у выходов
 
