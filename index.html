@@ -2454,9 +2454,25 @@ for (
             if (newDistance < oldDistance) continue;
 
             const oldX = blocker.x;
-            const oldY = blocker.y;
+const oldY = blocker.y;
 
-            blocker.x = nextX;
+const previouslyBlockedOthers = new Set(
+    mixedBlocks
+        .filter(other =>
+            other.id !== blocker.id &&
+            other.id !== chainTarget.id
+        )
+        .filter(other => {
+            const otherGate = gates.find(
+                gate => gate[3] === other.id
+            );
+            return otherGate &&
+                !canReachGate(other, mixedBlocks, otherGate, obstacles);
+        })
+        .map(other => other.id)
+);
+
+blocker.x = nextX;
             blocker.y = nextY;
 
             const targetBlocked = !canReachGate(
