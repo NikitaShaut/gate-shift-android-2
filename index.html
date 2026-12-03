@@ -180,7 +180,8 @@
         /* ГЛАВНОЕ МЕНЮ */
 
 #home {
-    overflow: hidden;
+    overflow-x: hidden;
+    overflow-y: auto;
 }
 
         #home .topline {
@@ -189,7 +190,7 @@
 
         .home-layout {
             display: flex;
-            flex: 1;
+            flex: 0 0 auto;
             flex-direction: column;
             justify-content: center;
             width: 100%;
@@ -364,6 +365,22 @@
             min-height: 60px;
             font-size: 15px;
         }
+        
+        #achievementsBtn {
+    flex-shrink: 0;
+    animation: achievementPulse 2.4s ease-in-out infinite;
+}
+
+@keyframes achievementPulse {
+    0%, 100% {
+        box-shadow: 0 4px 0 #17211d;
+        transform: scale(1);
+    }
+    50% {
+        box-shadow: 0 4px 12px #e18b4f66;
+        transform: scale(1.015);
+    }
+}
 
 .play-arrow {
     width: 25px;
