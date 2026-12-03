@@ -1482,9 +1482,10 @@ body.dark-theme .theme-option.active {
                 levelNumber >= 21 ? 7 : 6;
             const colors = Object.keys(COLORS);
 
+            
             const desiredCount = Math.min(
-                4 + Math.floor((levelNumber - 10) / 8),
-                12
+                5 + Math.floor((levelNumber - 10) / 7),
+                14
             );
 
             const scrambleSteps = Math.min(
