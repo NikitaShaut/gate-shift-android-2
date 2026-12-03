@@ -3492,16 +3492,18 @@ const edge = 40;
 
 const gate = gates.find(item => {
 
-    if (
+    const lockIndex = lockedGateColors.indexOf(item.color);
+
+if (
     item.color !== block.color ||
     !gateAlign(item, block) ||
     (
-        item.color === lockedGateColor &&
-        !switchActivated
+        lockIndex !== -1 &&
+        !activatedSwitches[lockIndex]
     )
 ) {
-        return false;
-    }
+    return false;
+}
 
     if (item.side === 'left') {
         return event.clientX <= rect.left + edge;
