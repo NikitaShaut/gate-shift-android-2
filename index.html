@@ -2955,7 +2955,54 @@ function failLevel() {
         }
 
 
-        function updateHome() {
+        function updateAchievements(completed) {
+
+    let savedAchievements = [];
+
+    try {
+        savedAchievements = JSON.parse(
+            localStorage.getItem('gateShiftAchievements') || '[]'
+        );
+    } catch (error) {
+        savedAchievements = [];
+    }
+
+    const milestones = [1, 10, 25, 50, 100, 200];
+    let changed = false;
+
+    milestones.forEach(milestone => {
+
+        if (
+            completed >= milestone &&
+            !savedAchievements.includes(milestone)
+        ) {
+            savedAchievements.push(milestone);
+            changed = true;
+        }
+
+        const card = $('achievement' + milestone);
+
+        if (card) {
+            const isUnlocked =
+                savedAchievements.includes(milestone);
+
+            card.classList.toggle('locked', !isUnlocked);
+            card.classList.toggle('unlocked', isUnlocked);
+        }
+
+    });
+
+    if (changed) {
+        localStorage.setItem(
+            'gateShiftAchievements',
+            JSON.stringify(savedAchievements)
+        );
+    }
+
+}
+
+
+function updateHome() {
 
     const completed = Math.max(0, unlocked - 1);
 
@@ -2965,6 +3012,8 @@ function failLevel() {
     $('statsCompleted').textContent = completed;
 
     $('statsNextLevel').textContent = unlocked;
+
+    updateAchievements(completed);
 
 }
         
