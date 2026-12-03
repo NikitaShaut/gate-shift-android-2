@@ -535,6 +535,14 @@
             box-shadow: 0 0 0 3px #ffffff80;
         }
 
+.gate.locked {
+    opacity: 0.3;
+    filter: grayscale(1);
+    box-shadow:
+        0 0 0 3px #ffffff55,
+        0 0 12px #ffffff22;
+}
+
         .gate.left {
             left: -9px;
         }
@@ -2936,7 +2944,12 @@ if (number === 126) {
 
                 const element = document.createElement('div');
 
-                element.className = 'gate ' + gate.side;
+                const isLocked =
+    gate.color === lockedGateColor &&
+    !switchActivated;
+
+element.className =
+    'gate ' + gate.side + (isLocked ? ' locked' : '');
 
                 element.style.setProperty(
                     '--gate',
