@@ -2945,6 +2945,23 @@ if (
             const holder = $('blocks');
 holder.innerHTML = '';
 
+if (switchCell && !switchActivated) {
+
+    const element = document.createElement('div');
+
+    element.className = 'switch-cell';
+
+    element.style.gridColumn =
+        `${switchCell.x + 1} / span 1`;
+
+    element.style.gridRow =
+        `${switchCell.y + 1} / span 1`;
+
+    element.innerHTML = '<span>⚡</span>';
+
+    holder.appendChild(element);
+}
+
 obstacles.filter(obstacle => !obstacle.cutout).forEach(obstacle => {
 
     const element = document.createElement('div');
