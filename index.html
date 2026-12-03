@@ -2350,7 +2350,7 @@ if (
             const holder = $('blocks');
 holder.innerHTML = '';
 
-obstacles.forEach(obstacle => {
+obstacles.filter(obstacle => !obstacle.cutout).forEach(obstacle => {
 
     const element = document.createElement('div');
 
