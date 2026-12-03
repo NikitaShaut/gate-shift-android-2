@@ -2047,8 +2047,175 @@ const blocksAtExit = mixedBlocks.filter(block => {
         block.x + block.w <= pos + block.w;
 }).length;
 
-// Проверяем, может ли каждый блок добраться до своего выхода,
-// если остальные блоки пока не двигаются.
+// Сначала отсекаем слишком простые расстановки
+
+if (
+    displacedBlocks < Math.ceil(count * 0.4) ||
+    totalDistance < count ||
+    blocksAtExit > Math.floor(count * 0.5)
+) {
+    continue;
+}
+
+// Строим цепочки блокировок:
+// следующий блок перекрывает путь предыдущему.
+
+let chainTarget = null;
+
+for (const candidate of shuffle(mixedBlocks)) {
+
+    const candidateGate = gates.find(
+        item => item[3] === candidate.id
+    );
+
+    if (
+        candidateGate &&
+        canReachGate(candidate, mixedBlocks, candidateGate, obstacles)
+    ) {
+        chainTarget = candidate;
+        break;
+    }
+}
+
+for (
+    let chainStep = 0;
+    chainStep < Math.min(3, count - 1) && chainTarget;
+    chainStep++
+) {
+
+    const targetGate = gates.find(
+        item => item[3] === chainTarget.id
+    );
+
+    if (!targetGate) break;
+
+    let placed = false;
+
+    for (let trial = 0; trial < 16 && !placed; trial++) {
+
+        const blocker = randomItem(
+            mixedBlocks.filter(item => item.id !== chainTarget.id)
+        );
+
+        if (!blocker) break;
+
+        const blockerGate = gates.find(
+            item => item[3] === blocker.id
+        );
+
+        if (
+            !blockerGate ||
+            !canReachGate(blocker, mixedBlocks, blockerGate, obstacles)
+        ) continue;
+
+        const directions = shuffle([
+            [1, 0],
+            [-1, 0],
+            [0, 1],
+            [0, -1]
+        ]);
+
+        for (const [dx, dy] of directions) {
+
+            const nextX = blocker.x + dx;
+            const nextY = blocker.y + dy;
+
+            if (!isFree(
+                nextX,
+                nextY,
+                blocker.w,
+                blocker.h,
+                mixedBlocks,
+                blocker.id,
+                obstacles
+            )) continue;
+
+            const solved = solvedBlocks.find(
+                item => item.id === blocker.id
+            );
+
+            const oldDistance =
+                Math.abs(blocker.x - solved.x) +
+                Math.abs(blocker.y - solved.y);
+
+            const newDistance =
+                Math.abs(nextX - solved.x) +
+                Math.abs(nextY - solved.y);
+
+            if (newDistance < oldDistance) continue;
+
+            const oldX = blocker.x;
+            const oldY = blocker.y;
+
+            blocker.x = nextX;
+            blocker.y = nextY;
+
+            const targetBlocked = !canReachGate(
+                chainTarget,
+                mixedBlocks,
+                targetGate,
+                obstacles
+            );
+
+            const blockerCanEscape = canReachGate(
+                blocker,
+                mixedBlocks,
+                blockerGate,
+                obstacles
+            );
+
+            if (targetBlocked && blockerCanEscape) {
+                chainTarget = blocker;
+                placed = true;
+                break;
+            }
+
+            blocker.x = oldX;
+            blocker.y = oldY;
+        }
+    }
+
+    if (!placed) break;
+}
+
+// Перепроверяем количество блоков у выходов
+
+const finalBlocksAtExit = mixedBlocks.filter(block => {
+
+    const gate = gates.find(item => item[3] === block.id);
+    if (!gate) return false;
+
+    const side = gate[1];
+    const pos = gate[2];
+
+    if (side === 'left') {
+        return block.x === 0 &&
+            block.y >= pos &&
+            block.y + block.h <= pos + block.h;
+    }
+
+    if (side === 'right') {
+        return block.x + block.w === size &&
+            block.y >= pos &&
+            block.y + block.h <= pos + block.h;
+    }
+
+    if (side === 'top') {
+        return block.y === 0 &&
+            block.x >= pos &&
+            block.x + block.w <= pos + block.w;
+    }
+
+    return block.y + block.h === size &&
+        block.x >= pos &&
+        block.x + block.w <= pos + block.w;
+}).length;
+
+if (finalBlocksAtExit > Math.floor(count * 0.5)) {
+    continue;
+}
+
+// Проверяем итоговую сложность
 
 let blockedPaths = 0;
 
@@ -2063,17 +2230,12 @@ mixedBlocks.forEach(block => {
 });
 
 const requiredBlockedPaths =
-    levelNumber >= 120 ? Math.ceil(count * 0.65)  :
+    levelNumber >= 120 ? Math.ceil(count * 0.65) :
     levelNumber >= 60 ? Math.ceil(count * 0.55) :
     levelNumber >= 30 ? Math.ceil(count * 0.45) :
     0;
 
-if (
-    displacedBlocks < Math.ceil(count * 0.4) ||
-    totalDistance < count ||
-    blocksAtExit > Math.floor(count * 0.5) ||
-    blockedPaths < requiredBlockedPaths
-) {
+if (blockedPaths < requiredBlockedPaths) {
     continue;
 }
 
