@@ -1885,6 +1885,11 @@ function updateTimer() {
     $('timerValue').textContent =
         String(minutes).padStart(2, '0') + ':' +
         String(seconds).padStart(2, '0');
+        
+        $('timer').classList.toggle(
+            'timer-warning',
+            timeLeft <= 30 && timeLeft > 0
+        );
 
     if (timeLeft <= 0) {
         stopTimer();
