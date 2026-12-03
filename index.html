@@ -2296,6 +2296,55 @@ function getLevelData(number) {
         };
     }
 
+
+if (number === 126) {
+    return {
+        name: 'Плотная блокада',
+        size: 8,
+        hint: 'Поле забито фигурами. Освободи проходы и найди выход.',
+
+        blocks: [
+            ['coral', 0, 0, 3, 2],
+            ['teal', 3, 0, 2, 2],
+            ['yellow', 5, 0, 3, 2],
+
+            ['blue', 0, 2, 2, 2],
+            ['pink', 2, 2, 2, 3],
+            ['green', 4, 2, 2, 2],
+            ['violet', 6, 2, 2, 2],
+
+            ['cyan', 0, 5, 3, 2],
+            ['lime', 3, 5, 2, 2],
+            ['red', 5, 5, 3, 2],
+
+            ['orange', 0, 7, 2, 1],
+            ['purple', 3, 7, 2, 1]
+        ],
+
+        obstacles: [],
+
+        gates: [
+            ['coral', 'left', 0],
+            ['blue', 'left', 2],
+            ['lime', 'left', 5],
+
+            ['yellow', 'right', 0],
+            ['violet', 'right', 2],
+            ['red', 'right', 5],
+
+            ['orange', 'top', 0],
+            ['teal', 'top', 3],
+            ['green', 'top', 6],
+
+            ['cyan', 'bottom', 0],
+            ['pink', 'bottom', 3],
+            ['purple', 'bottom', 6]
+        ]
+    };
+}
+
+
+
     if (number <= LEVELS.length) {
         return LEVELS[number - 1];
     }
