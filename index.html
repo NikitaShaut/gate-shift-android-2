@@ -2998,9 +2998,10 @@ if (number === 126) {
 
                 const element = document.createElement('div');
 
+                const lockIndex = lockedGateColors.indexOf(gate.color);
                 const isLocked =
-    gate.color === lockedGateColor &&
-    !switchActivated;
+                    lockIndex !== -1 &&
+                    !activatedSwitches[lockIndex];
 
 element.className =
     'gate ' + gate.side + (isLocked ? ' locked' : '');
