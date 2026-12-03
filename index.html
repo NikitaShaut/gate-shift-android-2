@@ -3038,26 +3038,29 @@ if (
             const holder = $('blocks');
 holder.innerHTML = '';
 
-if (switchCell && !switchActivated) {
+switchCells.forEach((cell, index) => {
+
+    if (activatedSwitches[index]) return;
 
     const element = document.createElement('div');
 
     element.className = 'switch-cell';
+
     element.style.setProperty(
-    '--switch-color',
-    COLORS[lockedGateColor]
-);
+        '--switch-color',
+        COLORS[lockedGateColors[index]]
+    );
 
     element.style.gridColumn =
-        `${switchCell.x + 1} / span 1`;
+        `${cell.x + 1} / span 1`;
 
     element.style.gridRow =
-        `${switchCell.y + 1} / span 1`;
+        `${cell.y + 1} / span 1`;
 
     element.innerHTML = '<span>⚡</span>';
 
     holder.appendChild(element);
-}
+});
 
 obstacles.filter(obstacle => !obstacle.cutout).forEach(obstacle => {
 
