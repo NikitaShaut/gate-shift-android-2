@@ -3466,18 +3466,26 @@ if (
 
             currentDrag.el.classList.remove('dragging');
 
-if (
-    switchCell &&
-    !switchActivated &&
-    block.x <= switchCell.x &&
-    switchCell.x < block.x + block.w &&
-    block.y <= switchCell.y &&
-    switchCell.y < block.y + block.h
-) {
-    switchActivated = true;
-    playTone(880, 0.2, 0.08);
-    vibrate(40);
-}
+switchCells.forEach((cell, index) => {
+
+    if (activatedSwitches[index]) return;
+
+    if (
+        block.x <= cell.x &&
+        cell.x < block.x + block.w &&
+        block.y <= cell.y &&
+        cell.y < block.y + block.h
+    ) {
+        activatedSwitches[index] = true;
+        playTone(880, 0.2, 0.08);
+        vibrate(40);
+    }
+});
+
+switchActivated =
+    switchCells.length > 0 &&
+    activatedSwitches.length === switchCells.length &&
+    activatedSwitches.every(Boolean);
 
 const rect = $('board').getBoundingClientRect();
 const edge = 40;
