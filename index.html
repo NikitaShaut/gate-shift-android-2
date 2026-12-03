@@ -1828,29 +1828,44 @@ if (levelNumber >= 60) {
 
 }
 
-// Центральные перегородки с узким проходом
+// Полные перегородки с одним узким проходом
 if (levelNumber >= 130) {
 
-    const barrierPatterns = [
-        [
-            {x:3,y:1}, {x:3,y:2}, {x:3,y:3},
-            {x:3,y:5}, {x:3,y:6}
-        ],
-        [
-            {x:4,y:1}, {x:4,y:2}, {x:4,y:3},
-            {x:4,y:5}, {x:4,y:6}
-        ],
-        [
-            {x:1,y:3}, {x:2,y:3}, {x:3,y:3},
-            {x:5,y:3}, {x:6,y:3}
-        ],
-        [
-            {x:1,y:4}, {x:2,y:4}, {x:3,y:4},
-            {x:5,y:4}, {x:6,y:4}
-        ]
-    ];
+    const barrierOptions = [];
 
-    for (const barrier of shuffle(barrierPatterns)) {
+    // Вертикальные перегородки
+    for (let x = 2; x <= 5; x++) {
+        for (let gap = 1; gap < size - 1; gap++) {
+
+            const cells = [];
+
+            for (let y = 0; y < size; y++) {
+                if (y !== gap) {
+                    cells.push({ x, y });
+                }
+            }
+
+            barrierOptions.push(cells);
+        }
+    }
+
+    // Горизонтальные перегородки
+    for (let y = 2; y <= 5; y++) {
+        for (let gap = 1; gap < size - 1; gap++) {
+
+            const cells = [];
+
+            for (let x = 0; x < size; x++) {
+                if (x !== gap) {
+                    cells.push({ x, y });
+                }
+            }
+
+            barrierOptions.push(cells);
+        }
+    }
+
+    for (const barrier of shuffle(barrierOptions)) {
 
         const canPlaceBarrier = barrier.every(cell =>
             isFree(
@@ -1875,6 +1890,7 @@ if (levelNumber >= 130) {
 
         break;
     }
+}
 }
 
 // Неровные края поля: разные вырезы на каждом уровне
