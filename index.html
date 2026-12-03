@@ -1888,63 +1888,116 @@ if (levelNumber >= 120) {
     });
 }
 
-                    // Перемешиваем только допустимыми ходами.
-                    // Каждый ход можно отменить в обратном порядке.
+                    // Перемешиваем блоки, создавая плотные скопления
+// и стараясь перекрывать свободные проходы.
 
-                    const mixedBlocks = solvedBlocks.map(block => ({
-                        ...block
-                    }));
+const mixedBlocks = solvedBlocks.map(block => ({
+    ...block
+}));
 
-                    const movedBlocks = new Set();
+const lastPositions = new Map();
 
-                    for (let step = 0; step < scrambleSteps; step++) {
+for (let step = 0; step < scrambleSteps; step++) {
 
-                        let moved = false;
+    const candidates = [];
 
-                        for (let attemptMove = 0; attemptMove < 35; attemptMove++) {
+    mixedBlocks.forEach(block => {
 
-                            const block = randomItem(mixedBlocks);
+        const directions = [
+            [1, 0],
+            [-1, 0],
+            [0, 1],
+            [0, -1]
+        ];
 
-                            const directions = shuffle([
-                                [1, 0],
-                                [-1, 0],
-                                [0, 1],
-                                [0, -1]
-                            ]);
+        directions.forEach(([dx, dy]) => {
 
-                            for (const direction of directions) {
+            const nextX = block.x + dx;
+            const nextY = block.y + dy;
 
-                                const nextX = block.x + direction[0];
-                                const nextY = block.y + direction[1];
+            if (!isFree(
+                nextX,
+                nextY,
+                block.w,
+                block.h,
+                mixedBlocks,
+                block.id,
+                obstacles
+            )) return;
 
-                                if (
-                                    isFree(
-                                        nextX,
-                                        nextY,
-                                        block.w,
-                                        block.h,
-                                        mixedBlocks,
-                                        block.id,
-                                        obstacles
-                                    )
-                                ) {
+            const previous = lastPositions.get(block.id);
 
-                                    block.x = nextX;
-                                    block.y = nextY;
+            if (
+                previous &&
+                nextX === previous.x &&
+                nextY === previous.y
+            ) return;
 
-                                    movedBlocks.add(block.id);
-                                    moved = true;
-                                    break;
+            const currentCenterDistance =
+                Math.abs(block.x - (size - block.w) / 2) +
+                Math.abs(block.y - (size - block.h) / 2);
 
-                                }
+            const nextCenterDistance =
+                Math.abs(nextX - (size - block.w) / 2) +
+                Math.abs(nextY - (size - block.h) / 2);
 
-                            }
+            let nearbyBlocks = 0;
 
-                            if (moved) break;
+            mixedBlocks.forEach(other => {
 
-                        }
+                if (other.id === block.id) return;
 
-                    }
+                const gapX = Math.max(
+                    0,
+                    other.x - (nextX + block.w),
+                    nextX - (other.x + other.w)
+                );
+
+                const gapY = Math.max(
+                    0,
+                    other.y - (nextY + block.h),
+                    nextY - (other.y + other.h)
+                );
+
+                const distance = gapX + gapY;
+
+                if (distance <= 1) {
+                    nearbyBlocks += 2;
+                } else if (distance <= 2) {
+                    nearbyBlocks += 1;
+                }
+            });
+
+            const score =
+                (currentCenterDistance - nextCenterDistance) * 2 +
+                nearbyBlocks * 1.5 +
+                Math.random();
+
+            candidates.push({
+                block,
+                nextX,
+                nextY,
+                score
+            });
+
+        });
+
+    });
+
+    if (candidates.length === 0) break;
+
+    candidates.sort((a, b) => b.score - a.score);
+
+    const best = candidates[0];
+
+    lastPositions.set(best.block.id, {
+        x: best.block.x,
+        y: best.block.y
+    });
+
+    best.block.x = best.nextX;
+    best.block.y = best.nextY;
+}
 
              // Проверяем сложность перемешивания
 
