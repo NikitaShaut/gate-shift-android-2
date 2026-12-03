@@ -3391,14 +3391,31 @@ if (
 
             currentDrag.el.classList.remove('dragging');
 
-            const rect = $('board').getBoundingClientRect();
+if (
+    switchCell &&
+    !switchActivated &&
+    block.x <= switchCell.x &&
+    switchCell.x < block.x + block.w &&
+    block.y <= switchCell.y &&
+    switchCell.y < block.y + block.h
+) {
+    switchActivated = true;
+    playTone(880, 0.2, 0.08);
+    vibrate(40);
+}
+
+const rect = $('board').getBoundingClientRect();
 const edge = 40;
 
 const gate = gates.find(item => {
 
     if (
     item.color !== block.color ||
-    !gateAlign(item, block)
+    !gateAlign(item, block) ||
+    (
+        item.color === lockedGateColor &&
+        !switchActivated
+    )
 ) {
         return false;
     }
