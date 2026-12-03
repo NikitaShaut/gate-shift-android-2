@@ -1996,8 +1996,8 @@ const blocksAtExit = mixedBlocks.filter(block => {
         block.x + block.w <= pos + block.w;
 }).length;
 
-// Считаем блоки, которым мешают другие фигуры
-// или неподвижные препятствия
+// Проверяем, может ли каждый блок добраться до своего выхода,
+// если остальные блоки пока не двигаются.
 
 let blockedPaths = 0;
 
@@ -2006,65 +2006,7 @@ mixedBlocks.forEach(block => {
     const gate = gates.find(item => item[3] === block.id);
     if (!gate) return;
 
-    const side = gate[1];
-
-    const blockedByBlock = mixedBlocks.some(other => {
-
-        if (other.id === block.id) return false;
-
-        if (side === 'left') {
-            return other.x < block.x &&
-                other.x + other.w > 0 &&
-                other.y < block.y + block.h &&
-                other.y + other.h > block.y;
-        }
-
-        if (side === 'right') {
-            return other.x >= block.x + block.w &&
-                other.x < size &&
-                other.y < block.y + block.h &&
-                other.y + other.h > block.y;
-        }
-
-        if (side === 'top') {
-            return other.y < block.y &&
-                other.y + other.h > 0 &&
-                other.x < block.x + block.w &&
-                other.x + other.w > block.x;
-        }
-
-        return other.y >= block.y + block.h &&
-            other.y < size &&
-            other.x < block.x + block.w &&
-            other.x + other.w > block.x;
-    });
-
-    const blockedByObstacle = obstacles.some(obstacle => {
-
-        if (side === 'left') {
-            return obstacle.x < block.x &&
-                obstacle.y >= block.y &&
-                obstacle.y < block.y + block.h;
-        }
-
-        if (side === 'right') {
-            return obstacle.x >= block.x + block.w &&
-                obstacle.y >= block.y &&
-                obstacle.y < block.y + block.h;
-        }
-
-        if (side === 'top') {
-            return obstacle.y < block.y &&
-                obstacle.x >= block.x &&
-                obstacle.x < block.x + block.w;
-        }
-
-        return obstacle.y >= block.y + block.h &&
-            obstacle.x >= block.x &&
-            obstacle.x < block.x + block.w;
-    });
-
-    if (blockedByBlock || blockedByObstacle) {
+    if (!canReachGate(block, mixedBlocks, gate, obstacles)) {
         blockedPaths++;
     }
 });
