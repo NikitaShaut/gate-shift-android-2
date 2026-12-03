@@ -1800,20 +1800,10 @@ const totalDistance = mixedBlocks.reduce((total, block, index) => {
 // Большинство блоков должны изменить положение,
 // а суммарное смещение должно быть достаточно большим
 
-const requiredMoved = levelNumber >= 100
-    ? count
-    : Math.ceil(count * 0.75);
-
-const requiredDistance = levelNumber >= 100
-    ? count * 4
-    : levelNumber >= 60
-        ? count * 3
-        : count * 2;
-
 if (
-    displacedBlocks < requiredMoved ||
-    movedBlocks.size < requiredMoved ||
-    totalDistance < requiredDistance
+    displacedBlocks < Math.ceil(count * 0.75) ||
+    movedBlocks.size < Math.ceil(count * 0.75) ||
+    totalDistance < count * 2
 ) {
     continue;
 }
