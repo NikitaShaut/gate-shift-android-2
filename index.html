@@ -2452,6 +2452,9 @@ let movingObstacle = null;
 let switchCell = null;
 let lockedGateColor = null;
 
+let switchCells = [];
+let lockedGateColors = [];
+
 if (levelNumber >= 150) {
 
     const freeCells = [];
@@ -2477,10 +2480,24 @@ if (levelNumber >= 150) {
         }
     }
 
-    if (freeCells.length > 0) {
-        switchCell = randomItem(freeCells);
-        lockedGateColor = randomItem(gates)[0];
+    const switchCount = levelNumber >= 170 ? 2 : 1;
+    const availableColors = [...new Set(gates.map(gate => gate[0]))];
+
+    for (let i = 0; i < switchCount; i++) {
+
+        if (freeCells.length === 0 || availableColors.length === 0) {
+            break;
+        }
+
+        const cellIndex = Math.floor(Math.random() * freeCells.length);
+        switchCells.push(freeCells.splice(cellIndex, 1)[0]);
+
+        const colorIndex = Math.floor(Math.random() * availableColors.length);
+        lockedGateColors.push(availableColors.splice(colorIndex, 1)[0]);
     }
+
+    switchCell = switchCells[0] || null;
+    lockedGateColor = lockedGateColors[0] || null;
 }
 
 return {
@@ -2500,7 +2517,9 @@ return {
     movingObstacle,
     gates,
     switchCell,
-    lockedGateColor
+    lockedGateColor,
+    switchCells,
+    lockedGateColors
 };
                 }
 
