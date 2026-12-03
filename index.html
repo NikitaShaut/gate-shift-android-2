@@ -1789,7 +1789,10 @@ if (levelNumber >= 120) {
             !blockedByGate &&
             isFree(cell.x, cell.y, 1, 1, solvedBlocks, -1, obstacles)
         ) {
-            obstacles.push(cell);
+            obstacles.push({
+            ...cell,
+            cutout: true
+        });
         }
 
     });
