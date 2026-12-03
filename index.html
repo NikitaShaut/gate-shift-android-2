@@ -1652,6 +1652,28 @@ body.dark-theme .theme-option.active {
 
                     if (!success) continue;
 
+          const occupiedArea = solvedBlocks.reduce(
+    (total, block) => total + block.w * block.h,
+    0
+);
+
+const uniqueShapes = new Set(
+    solvedBlocks.map(block => `${block.w}x${block.h}`)
+).size;
+
+const requiredArea =
+    levelNumber >= 120 ? 0.55 :
+    levelNumber >= 100 ? 0.45 :
+    levelNumber >= 48 ? 0.35 :
+    0.20;
+
+if (
+    occupiedArea < size * size * requiredArea ||
+    uniqueShapes < Math.min(4, count)
+) {
+    continue;
+}
+
 if (levelNumber >= 30) {
 
     const gateSides = new Set(
