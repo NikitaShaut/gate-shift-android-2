@@ -536,11 +536,11 @@
         }
 
 .gate.locked {
-    opacity: 0.3;
-    filter: grayscale(1);
+    opacity: 0.9;
+    filter: none;
     box-shadow:
-        0 0 0 3px #ffffff55,
-        0 0 12px #ffffff22;
+        0 0 0 3px #ffffff90,
+        0 0 12px var(--gate);
 }
 
         .gate.left {
@@ -590,6 +590,19 @@
 .switch-cell span {
     font-size: clamp(14px, 3vw, 22px);
     filter: drop-shadow(0 1px 2px #704313);
+}
+
+.switch-cell::after {
+    content: "";
+    position: absolute;
+    width: 9px;
+    height: 9px;
+    right: 3px;
+    bottom: 3px;
+    border-radius: 50%;
+    background: var(--switch-color);
+    border: 2px solid #ffffff;
+    box-shadow: 0 0 7px var(--switch-color);
 }
 
 .obstacle {
@@ -2988,6 +3001,10 @@ if (switchCell && !switchActivated) {
     const element = document.createElement('div');
 
     element.className = 'switch-cell';
+    element.style.setProperty(
+    '--switch-color',
+    COLORS[lockedGateColor]
+);
 
     element.style.gridColumn =
         `${switchCell.x + 1} / span 1`;
