@@ -694,6 +694,21 @@
             background: #fff8e9;
             border-radius: 12px;
         }
+        
+        #timer.timer-warning {
+                color: #b94b3e;
+                background: #ffe1d8;
+                animation: timerPulse 0.8s ease-in-out infinite alternate;
+            }
+            
+            @keyframes timerPulse {
+                from {
+                    transform: scale(1);
+                }
+                to {
+                    transform: scale(1.04);
+                }
+        }
 
         /* ОКНО ЗАВЕРШЕНИЯ */
 
