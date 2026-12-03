@@ -2472,6 +2472,18 @@ for (
                 blockerGate,
                 obstacles
             );
+            
+            const createsExtraBlock = levelNumber >= 200 &&
+    mixedBlocks.some(other =>
+        other.id !== blocker.id &&
+        other.id !== chainTarget.id &&
+        canReachGate(
+            other,
+            mixedBlocks,
+            gates.find(gate => gate[3] === other.id),
+            obstacles
+        ) === false
+    );
 
             if (targetBlocked && blockerCanEscape) {
                 chainTarget = blocker;
