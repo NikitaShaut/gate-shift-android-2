@@ -179,24 +179,8 @@
 
         /* ГЛАВНОЕ МЕНЮ */
 
-   #home {
-    overflow-y: auto;
-    overflow-x: hidden;
-}
-
-.home-achievements {
-    flex-shrink: 0;
-    width: 100%;
-    max-width: 650px;
-    margin: 0 auto 18px;
-}
-
-.home-achievements .achievement-grid {
-    margin-top: 10px;
-}
-
-.home-achievements .achievement-card {
-    padding: 11px 12px;
+#home {
+    overflow: hidden;
 }
 
         #home .topline {
@@ -1257,54 +1241,11 @@ body.dark-theme .achievement-card.unlocked {
 
             </div>
 
-            <div class="home-achievements">
-
-                <div class="eyebrow">
-                    ДОСТИЖЕНИЯ
-                </div>
-
-                <div class="achievement-grid">
-
-                    <div class="achievement-card locked" id="achievement1">
-                        <div class="achievement-icon">🏁</div>
-                        <div class="achievement-name">Первый выход</div>
-                        <div class="achievement-desc">Пройти 1 уровень</div>
-                    </div>
-
-                    <div class="achievement-card locked" id="achievement10">
-                        <div class="achievement-icon">⭐</div>
-                        <div class="achievement-name">Новичок</div>
-                        <div class="achievement-desc">Пройти 10 уровней</div>
-                    </div>
-
-                    <div class="achievement-card locked" id="achievement25">
-                        <div class="achievement-icon">🔥</div>
-                        <div class="achievement-name">Тактик</div>
-                        <div class="achievement-desc">Пройти 25 уровней</div>
-                    </div>
-
-                    <div class="achievement-card locked" id="achievement50">
-                        <div class="achievement-icon">💎</div>
-                        <div class="achievement-name">Мастер</div>
-                        <div class="achievement-desc">Пройти 50 уровней</div>
-                    </div>
-
-                    <div class="achievement-card locked" id="achievement100">
-                        <div class="achievement-icon">👑</div>
-                        <div class="achievement-name">Эксперт</div>
-                        <div class="achievement-desc">Пройти 100 уровней</div>
-                    </div>
-
-                    <div class="achievement-card locked" id="achievement200">
-                        <div class="achievement-icon">🏆</div>
-                        <div class="achievement-name">Легенда</div>
-                        <div class="achievement-desc">Пройти 200 уровней</div>
-                    </div>
-
-                </div>
-
-            </div>
-
+      <button class="secondary" id="achievementsBtn"
+    style="width: 100%; max-width: 430px; margin: 14px auto 0;">
+    🏆 ДОСТИЖЕНИЯ
+</button>
+    
             <div class="home-bottom">
                 <span>THINK · MOVE · ESCAPE</span>
                 <span id="homeProgress">ПРОЙДЕНО: 0</span>
