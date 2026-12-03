@@ -1705,6 +1705,57 @@ function canReachSwitch(block, allBlocks, target, obstacles) {
     return false;
 }
 
+function needsBlockMovedForSwitch(allBlocks, target, obstacles) {
+
+    const alreadyReachable = allBlocks.some(block =>
+        canReachSwitch(block, allBlocks, target, obstacles)
+    );
+
+    if (alreadyReachable) return false;
+
+    const directions = [
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1]
+    ];
+
+    for (const blocker of allBlocks) {
+
+        for (const [dx, dy] of directions) {
+
+            const movedBlocks = allBlocks.map(block => ({ ...block }));
+            const movedBlock = movedBlocks.find(
+                block => block.id === blocker.id
+            );
+
+            const nextX = movedBlock.x + dx;
+            const nextY = movedBlock.y + dy;
+
+            if (!isFree(
+                nextX,
+                nextY,
+                movedBlock.w,
+                movedBlock.h,
+                movedBlocks,
+                movedBlock.id,
+                obstacles
+            )) continue;
+
+            movedBlock.x = nextX;
+            movedBlock.y = nextY;
+
+            if (movedBlocks.some(block =>
+                canReachSwitch(block, movedBlocks, target, obstacles)
+            )) {
+                return true;
+            }
+        }
+    }
+
+    return false;
+}
+
             // Создаём заведомо решённую расстановку
 
             for (
