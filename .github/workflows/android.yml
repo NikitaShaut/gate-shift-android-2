@@ -103,6 +103,10 @@ jobs:
                   versionName '1.0.0'
               }
           }
+
+          dependencies {
+              implementation 'com.my.target:mytarget-sdk:5.52.5'
+          }
           EOF
 
           cat > app/src/main/AndroidManifest.xml <<'EOF'
