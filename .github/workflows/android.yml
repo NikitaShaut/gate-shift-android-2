@@ -42,8 +42,19 @@ jobs:
           mkdir -p app/src/main/assets
           mkdir -p app/src/main/java/com/gateshift/app
           mkdir -p app/src/main/res/values
+          mkdir -p app/src/main/res/mipmap-mdpi
+          mkdir -p app/src/main/res/mipmap-hdpi
+          mkdir -p app/src/main/res/mipmap-xhdpi
+          mkdir -p app/src/main/res/mipmap-xxhdpi
+          mkdir -p app/src/main/res/mipmap-xxxhdpi
 
           cp index.html app/src/main/assets/index.html
+          convert icon.JPG -resize 48x48 app/src/main/res/mipmap-mdpi/ic_launcher.png
+          convert icon.JPG -resize 72x72 app/src/main/res/mipmap-hdpi/ic_launcher.png
+          convert icon.JPG -resize 96x96 app/src/main/res/mipmap-xhdpi/ic_launcher.png
+          convert icon.JPG -resize 144x144 app/src/main/res/mipmap-xxhdpi/ic_launcher.png
+          convert icon.JPG -resize 192x192 app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+
 
           cat > settings.gradle <<'EOF'
           pluginManagement {
@@ -95,6 +106,7 @@ jobs:
               <application
                   android:theme="@style/AppTheme"
                   android:label="GATE SHIFT"
+                   android:icon="@mipmap/ic_launcher"
                   android:usesCleartextTraffic="false"
                   android:hardwareAccelerated="true">
                   <activity
