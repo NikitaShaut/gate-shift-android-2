@@ -182,6 +182,31 @@
 #home {
     overflow-x: hidden;
     overflow-y: auto;
+    justify-content: space-between;
+    padding-top: max(30px, env(safe-area-inset-top));
+    padding-bottom: max(24px, env(safe-area-inset-bottom));
+}
+
+/* Android adaptation */
+#home .home-layout {
+    flex: 1 1 auto;
+    justify-content: center;
+    min-height: 0;
+}
+
+@media (max-height: 700px) {
+    #home {
+        gap: 8px;
+    }
+
+    #home .art {
+        height: clamp(110px, 22vh, 170px);
+        margin: 4px 0 12px;
+    }
+
+    #home .home-layout {
+        padding: 6px 0;
+    }
 }
 
         #home .topline {
