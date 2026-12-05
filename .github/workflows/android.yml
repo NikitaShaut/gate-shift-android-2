@@ -168,7 +168,7 @@ jobs:
           import com.my.target.ads.InterstitialAd;
           import com.my.target.ads.RewardedAd;
           import com.my.target.common.models.IAdLoadingError;
-          import com.my.target.common.models.Reward;
+          import com.my.target.ads.Reward;
           
           public class MainActivity extends Activity {
               private WebView webView;
@@ -232,6 +232,15 @@ jobs:
                       @Override
                       public void onClick(InterstitialAd ad) {}
           
+                      @Override
+                      public void onFailedToShow(InterstitialAd ad) {
+                          interstitialAd = null;
+                          runOnUiThread(() -> {
+                              callJs("onInterstitialClosed()");
+                              loadInterstitial();
+                          });
+                      }
+                      
                       @Override
                       public void onDisplay(InterstitialAd ad) {}
           
