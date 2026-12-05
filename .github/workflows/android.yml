@@ -152,201 +152,201 @@ jobs:
           EOF
 
           cat > app/src/main/java/com/gateshift/app/MainActivity.java <<'EOF'
-package com.gateshift.app;
-
-import android.app.Activity;
-import android.os.Bundle;
-import android.webkit.WebView;
-import android.webkit.WebViewClient;
-import android.webkit.WebChromeClient;
-import android.webkit.WebSettings;
-import android.webkit.JavascriptInterface;
-import android.view.View;
-import android.view.ViewGroup;
-import android.graphics.Color;
-
-import com.my.target.ads.InterstitialAd;
-import com.my.target.ads.RewardedAd;
-import com.my.target.common.models.IAdLoadingError;
-import com.my.target.common.models.Reward;
-
-public class MainActivity extends Activity {
-    private WebView webView;
-    private InterstitialAd interstitialAd;
-    private RewardedAd rewardedAd;
-    private boolean rewardEarned = false;
-
-    private final String INTERSTITIAL_ID = "2132916";
-    private final String REWARDED_ID = "2132919";
-
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-
-        getWindow().setStatusBarColor(Color.rgb(247, 241, 229));
-        getWindow().setNavigationBarColor(Color.rgb(247, 241, 229));
-
-        webView = new WebView(this);
-        webView.setBackgroundColor(Color.rgb(247, 241, 229));
-
-        WebSettings settings = webView.getSettings();
-        settings.setJavaScriptEnabled(true);
-        settings.setDomStorageEnabled(true);
-        settings.setDatabaseEnabled(true);
-        settings.setLoadsImagesAutomatically(true);
-        settings.setSupportZoom(false);
-        settings.setBuiltInZoomControls(false);
-        settings.setDisplayZoomControls(false);
-
-        webView.setWebViewClient(new WebViewClient());
-        webView.setWebChromeClient(new WebChromeClient());
-        webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
-
-        webView.addJavascriptInterface(new AdsBridge(), "AndroidAds");
-
-        setContentView(webView, new ViewGroup.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT,
-            ViewGroup.LayoutParams.MATCH_PARENT
-        ));
-
-        webView.loadUrl("file:///android_asset/index.html");
-
-        loadInterstitial();
-        loadRewarded();
-    }
-
-    private void loadInterstitial() {
-        interstitialAd = new InterstitialAd(
-            Integer.parseInt(INTERSTITIAL_ID), this
-        );
-
-        interstitialAd.setListener(new InterstitialAd.InterstitialAdListener() {
-            @Override
-            public void onLoad(InterstitialAd ad) {}
-
-            @Override
-            public void onNoAd(IAdLoadingError error, InterstitialAd ad) {
-                interstitialAd = null;
-            }
-
-            @Override
-            public void onClick(InterstitialAd ad) {}
-
-            @Override
-            public void onDisplay(InterstitialAd ad) {}
-
-            @Override
-            public void onDismiss(InterstitialAd ad) {
-                interstitialAd = null;
-                runOnUiThread(() -> {
-                    callJs("onInterstitialClosed()");
-                    loadInterstitial();
-                });
-            }
-
-            @Override
-            public void onVideoCompleted(InterstitialAd ad) {}
-        });
-
-        interstitialAd.load();
-    }
-
-    private void loadRewarded() {
-        rewardedAd = new RewardedAd(Integer.parseInt(REWARDED_ID), this);
-
-        rewardedAd.setListener(new RewardedAd.RewardedAdListener() {
-            @Override
-            public void onLoad(RewardedAd ad) {}
-
-            @Override
-            public void onNoAd(IAdLoadingError error, RewardedAd ad) {
-                rewardedAd = null;
-            }
-
-            @Override
-            public void onClick(RewardedAd ad) {}
-
-            @Override
-            public void onFailedToShow(RewardedAd ad) {
-                rewardedAd = null;
-                runOnUiThread(() -> {
-                    callJs("onRewardAdClosed()");
-                    loadRewarded();
-                });
-            }
-
-            @Override
-            public void onDisplay(RewardedAd ad) {}
-
-            @Override
-            public void onDismiss(RewardedAd ad) {
-                rewardedAd = null;
-                runOnUiThread(() -> {
-                    if (!rewardEarned) {
-                        callJs("onRewardAdClosed()");
-                    }
-                    loadRewarded();
-                });
-            }
-
-            @Override
-            public void onReward(Reward reward, RewardedAd ad) {
-                rewardEarned = true;
-                runOnUiThread(() -> callJs("onRewardAdCompleted()"));
-            }
-        });
-
-        rewardedAd.load();
-    }
-
-    private void callJs(String script) {
-        if (webView != null) {
-            webView.post(() -> webView.evaluateJavascript(script, null));
-        }
-    }
-
-    public class AdsBridge {
-        @JavascriptInterface
-        public void showInterstitial() {
-            runOnUiThread(() -> {
-                if (interstitialAd != null) {
-                    interstitialAd.show();
-                } else {
-                    callJs("onInterstitialClosed()");
-                }
-            });
-        }
-
-        @JavascriptInterface
-        public void showRewarded() {
-            runOnUiThread(() -> {
-                if (rewardedAd != null) {
-                    rewardEarned = false;
-                    rewardedAd.show();
-                } else {
-                    callJs("onRewardAdUnavailable()");
-                }
-            });
-        }
-    }
-
-    @Override
-    public void onBackPressed() {
-        if (webView != null && webView.canGoBack()) {
-            webView.goBack();
-        } else {
-            super.onBackPressed();
-        }
-    }
-
-    @Override
-    protected void onDestroy() {
-        if (webView != null) {
-            webView.destroy();
-        }
-        super.onDestroy();
-    }
-}
+          package com.gateshift.app;
+          
+          import android.app.Activity;
+          import android.os.Bundle;
+          import android.webkit.WebView;
+          import android.webkit.WebViewClient;
+          import android.webkit.WebChromeClient;
+          import android.webkit.WebSettings;
+          import android.webkit.JavascriptInterface;
+          import android.view.View;
+          import android.view.ViewGroup;
+          import android.graphics.Color;
+          
+          import com.my.target.ads.InterstitialAd;
+          import com.my.target.ads.RewardedAd;
+          import com.my.target.common.models.IAdLoadingError;
+          import com.my.target.common.models.Reward;
+          
+          public class MainActivity extends Activity {
+              private WebView webView;
+              private InterstitialAd interstitialAd;
+              private RewardedAd rewardedAd;
+              private boolean rewardEarned = false;
+          
+              private final String INTERSTITIAL_ID = "2132916";
+              private final String REWARDED_ID = "2132919";
+          
+              @Override
+              protected void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+          
+                  getWindow().setStatusBarColor(Color.rgb(247, 241, 229));
+                  getWindow().setNavigationBarColor(Color.rgb(247, 241, 229));
+          
+                  webView = new WebView(this);
+                  webView.setBackgroundColor(Color.rgb(247, 241, 229));
+          
+                  WebSettings settings = webView.getSettings();
+                  settings.setJavaScriptEnabled(true);
+                  settings.setDomStorageEnabled(true);
+                  settings.setDatabaseEnabled(true);
+                  settings.setLoadsImagesAutomatically(true);
+                  settings.setSupportZoom(false);
+                  settings.setBuiltInZoomControls(false);
+                  settings.setDisplayZoomControls(false);
+          
+                  webView.setWebViewClient(new WebViewClient());
+                  webView.setWebChromeClient(new WebChromeClient());
+                  webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
+          
+                  webView.addJavascriptInterface(new AdsBridge(), "AndroidAds");
+          
+                  setContentView(webView, new ViewGroup.LayoutParams(
+                      ViewGroup.LayoutParams.MATCH_PARENT,
+                      ViewGroup.LayoutParams.MATCH_PARENT
+                  ));
+          
+                  webView.loadUrl("file:///android_asset/index.html");
+          
+                  loadInterstitial();
+                  loadRewarded();
+              }
+          
+              private void loadInterstitial() {
+                  interstitialAd = new InterstitialAd(
+                      Integer.parseInt(INTERSTITIAL_ID), this
+                  );
+          
+                  interstitialAd.setListener(new InterstitialAd.InterstitialAdListener() {
+                      @Override
+                      public void onLoad(InterstitialAd ad) {}
+          
+                      @Override
+                      public void onNoAd(IAdLoadingError error, InterstitialAd ad) {
+                          interstitialAd = null;
+                      }
+          
+                      @Override
+                      public void onClick(InterstitialAd ad) {}
+          
+                      @Override
+                      public void onDisplay(InterstitialAd ad) {}
+          
+                      @Override
+                      public void onDismiss(InterstitialAd ad) {
+                          interstitialAd = null;
+                          runOnUiThread(() -> {
+                              callJs("onInterstitialClosed()");
+                              loadInterstitial();
+                          });
+                      }
+          
+                      @Override
+                      public void onVideoCompleted(InterstitialAd ad) {}
+                  });
+          
+                  interstitialAd.load();
+              }
+          
+              private void loadRewarded() {
+                  rewardedAd = new RewardedAd(Integer.parseInt(REWARDED_ID), this);
+          
+                  rewardedAd.setListener(new RewardedAd.RewardedAdListener() {
+                      @Override
+                      public void onLoad(RewardedAd ad) {}
+          
+                      @Override
+                      public void onNoAd(IAdLoadingError error, RewardedAd ad) {
+                          rewardedAd = null;
+                      }
+          
+                      @Override
+                      public void onClick(RewardedAd ad) {}
+          
+                      @Override
+                      public void onFailedToShow(RewardedAd ad) {
+                          rewardedAd = null;
+                          runOnUiThread(() -> {
+                              callJs("onRewardAdClosed()");
+                              loadRewarded();
+                          });
+                      }
+          
+                      @Override
+                      public void onDisplay(RewardedAd ad) {}
+          
+                      @Override
+                      public void onDismiss(RewardedAd ad) {
+                          rewardedAd = null;
+                          runOnUiThread(() -> {
+                              if (!rewardEarned) {
+                                  callJs("onRewardAdClosed()");
+                              }
+                              loadRewarded();
+                          });
+                      }
+          
+                      @Override
+                      public void onReward(Reward reward, RewardedAd ad) {
+                          rewardEarned = true;
+                          runOnUiThread(() -> callJs("onRewardAdCompleted()"));
+                      }
+                  });
+          
+                  rewardedAd.load();
+              }
+          
+              private void callJs(String script) {
+                  if (webView != null) {
+                      webView.post(() -> webView.evaluateJavascript(script, null));
+                  }
+              }
+          
+              public class AdsBridge {
+                  @JavascriptInterface
+                  public void showInterstitial() {
+                      runOnUiThread(() -> {
+                          if (interstitialAd != null) {
+                              interstitialAd.show();
+                          } else {
+                              callJs("onInterstitialClosed()");
+                          }
+                      });
+                  }
+          
+                  @JavascriptInterface
+                  public void showRewarded() {
+                      runOnUiThread(() -> {
+                          if (rewardedAd != null) {
+                              rewardEarned = false;
+                              rewardedAd.show();
+                          } else {
+                              callJs("onRewardAdUnavailable()");
+                          }
+                      });
+                  }
+              }
+          
+              @Override
+              public void onBackPressed() {
+                  if (webView != null && webView.canGoBack()) {
+                      webView.goBack();
+                  } else {
+                      super.onBackPressed();
+                  }
+              }
+          
+              @Override
+              protected void onDestroy() {
+                  if (webView != null) {
+                      webView.destroy();
+                  }
+                  super.onDestroy();
+              }
+          }
           EOF
 
       - name: Build APK
