@@ -189,7 +189,7 @@ jobs:
               com.my.target.common.MyTargetManager.setDebugMode(true);
           
               MyTargetConfig myTargetConfig = new MyTargetConfig.Builder()
-                  .withTestDevices("d5738d5b-3141-4dcc-ad91-aa6bc6996ee2")
+                  .withTestDevices("41d90161-f35e-4d0d-b9ab-e14cb695e8d6")
                   .build();
               
               MyTargetManager.setSdkConfig(myTargetConfig);
