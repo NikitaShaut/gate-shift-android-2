@@ -4346,6 +4346,10 @@ window.onRewardAdUnavailable = () => {
     $('rewardAdButton').textContent = 'РЕКЛАМА ПОКА НЕДОСТУПНА';
 };
 
+window.onRewardAdError = (message) => {
+    $('modalText').textContent = 'VK Ads: ' + message;
+};
+
           $('modalHome').onclick = () => {
             stopTimer();
             updateHome();
