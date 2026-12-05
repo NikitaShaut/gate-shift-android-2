@@ -376,18 +376,18 @@ jobs:
               }
           
               public class AdsBridge {
-               @JavascriptInterface
-public void showInterstitial() {
-    runOnUiThread(() -> {
-        if (interstitialAd != null) {
-            interstitialAd.show();
-        } else {
-            android.util.Log.e("VK_ADS", "INTERSTITIAL: ad is null, reloading");
-            callJs("onInterstitialClosed()");
-            loadInterstitial();
-        }
-    });
-}
+                  @JavascriptInterface
+                  public void showInterstitial() {
+                      runOnUiThread(() -> {
+                          if (interstitialAd != null && interstitialLoaded) {
+                              interstitialAd.show();
+                          } else {
+                              android.util.Log.e("VK_ADS", "INTERSTITIAL: ad is null or not loaded, reloading");
+                              callJs("onInterstitialClosed()");
+                              loadInterstitial();
+                          }
+                      });
+                  }
           
                   @JavascriptInterface
                   public void showRewarded() {
