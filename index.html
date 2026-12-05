@@ -4304,15 +4304,22 @@ updateVibrationButton();
             startLevel(level);
         };
 
-      $('modalNext').onclick = () => {
+      
+$('modalNext').onclick = () => {
 
     if (levelFailed) {
         startLevel(level);
     } else {
+        // Межуровневая реклама после 20-го уровня
+        if (level >= 20 && window.AndroidAds) {
+            window.AndroidAds.showInterstitial();
+        }
+
         startLevel(level + 1);
     }
 
 };
+
 
 $('rewardAdButton').onclick = () => {
     if (window.AndroidAds) {
