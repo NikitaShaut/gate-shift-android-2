@@ -300,18 +300,22 @@ jobs:
                           android.util.Log.d("VK_ADS", "REWARDED: onDisplay");
                       }
 
-                      @Override
+                                            @Override
                       public void onDismiss(RewardedAd ad) {
-                          android.util.Log.d("VK_ADS", "REWARDED: onDismiss, earned=" + rewardEarned);
-                          runOnUiThread(() -> {
+                          android.util.Log.d("VK_ADS", "REWARDED: onDismiss, waiting for reward callback");
+
+                          new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
                               if (rewardEarned) {
+                                  android.util.Log.d("VK_ADS", "REWARDED: reward confirmed");
                                   callJs("onRewardAdCompleted()");
                               } else {
+                                  android.util.Log.d("VK_ADS", "REWARDED: closed without reward");
                                   callJs("onRewardAdClosed()");
                               }
+
                               rewardedAd = null;
                               loadRewarded();
-                          });
+                          }, 500);
                       }
 
 
