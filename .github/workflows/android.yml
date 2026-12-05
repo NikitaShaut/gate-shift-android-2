@@ -108,19 +108,23 @@ jobs:
           }
 
           dependencies {
-              implementation 'com.my.target:mytarget-sdk:5.52.5'
+              implementation 'com.my.target:mytarget-sdk:5.45.3'
           }
           EOF
 
           cat > app/src/main/AndroidManifest.xml <<'EOF'
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
               <uses-permission android:name="android.permission.INTERNET" />
+              <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
               <application
                   android:theme="@style/AppTheme"
                   android:label="GATE SHIFT"
                    android:icon="@mipmap/ic_launcher"
                   android:usesCleartextTraffic="false"
                   android:hardwareAccelerated="true">
+              <activity
+                  android:name="com.my.target.common.MyTargetActivity"
+                  android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|uiMode|screenSize|smallestScreenSize" />
                   <activity
                       android:name=".MainActivity"
                       android:exported="true"
