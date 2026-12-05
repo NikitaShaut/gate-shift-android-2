@@ -4314,6 +4314,38 @@ updateVibrationButton();
 
 };
 
+$('rewardAdButton').onclick = () => {
+    if (window.AndroidAds) {
+        $('rewardAdButton').disabled = true;
+        $('rewardAdButton').textContent = 'ЗАГРУЗКА РЕКЛАМЫ...';
+        window.AndroidAds.showRewarded();
+    }
+};
+
+window.onRewardAdCompleted = () => {
+    levelFailed = false;
+    timeLeft += 60;
+    timerEndAt = Date.now() + timeLeft * 1000;
+
+    $('modal').classList.remove('show');
+    $('rewardAdButton').style.display = 'none';
+    $('rewardAdButton').disabled = false;
+    $('rewardAdButton').textContent = '📺 +60 СЕКУНД ЗА ВИДЕО';
+
+    updateTimer();
+    timerInterval = setInterval(updateTimer, 250);
+};
+
+window.onRewardAdClosed = () => {
+    $('rewardAdButton').disabled = false;
+    $('rewardAdButton').textContent = '📺 +60 СЕКУНД ЗА ВИДЕО';
+};
+
+window.onRewardAdUnavailable = () => {
+    $('rewardAdButton').disabled = false;
+    $('rewardAdButton').textContent = 'РЕКЛАМА ПОКА НЕДОСТУПНА';
+};
+
           $('modalHome').onclick = () => {
             stopTimer();
             updateHome();
