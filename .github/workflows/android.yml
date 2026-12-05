@@ -271,8 +271,8 @@ jobs:
                       @Override
                       public void onNoAd(IAdLoadingError error, RewardedAd ad) {
                           rewardedAd = null;
-                          android.util.Log.e("VK_ADS", "Rewarded onNoAd: " + String.valueOf(error));
-                          callJs("onRewardAdError(" + org.json.JSONObject.quote(String.valueOf(error)) + ")");
+                            lastRewardError = String.valueOf(error);
+                            android.util.Log.e("VK_ADS", "Rewarded onNoAd: " + lastRewardError);
                       }
           
                       @Override
