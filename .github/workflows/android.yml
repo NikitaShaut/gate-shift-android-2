@@ -288,22 +288,22 @@ jobs:
                       public void onDisplay(RewardedAd ad) {}
           
                       @Override
-                      public void onDismiss(RewardedAd ad) {
-                          rewardedAd = null;
-                          runOnUiThread(() -> {
-                              if (!rewardEarned) {
-                                  callJs("onRewardAdClosed()");
-                              }
-                              loadRewarded();
-                          });
-                      }
-          
-                      @Override
-                      public void onReward(Reward reward, RewardedAd ad) {
-                          rewardEarned = true;
-                          runOnUiThread(() -> callJs("onRewardAdCompleted()"));
-                      }
-                  });
+                        public void onDismiss(RewardedAd ad) {
+                            rewardedAd = null;
+                            runOnUiThread(() -> {
+                                if (rewardEarned) {
+                                    callJs("onRewardAdCompleted()");
+                                } else {
+                                    callJs("onRewardAdClosed()");
+                                }
+                                loadRewarded();
+                            });
+                        }
+                        
+                        @Override
+                        public void onReward(Reward reward, RewardedAd ad) {
+                            rewardEarned = true;
+                        }
           
                   rewardedAd.load();
               }
