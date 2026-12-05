@@ -314,10 +314,7 @@ jobs:
                           });
                       }
 
-                      @Override
-                      public void onVideoCompleted(RewardedAd ad) {
-                          android.util.Log.d("VK_ADS", "REWARDED: onVideoCompleted");
-                      }
+
 
                       @Override
                       public void onReward(Reward reward, RewardedAd ad) {
