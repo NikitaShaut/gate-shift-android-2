@@ -175,7 +175,8 @@ jobs:
               private InterstitialAd interstitialAd;
               private RewardedAd rewardedAd;
               private boolean rewardEarned = false;
-          
+              private String lastRewardError = "Видео ещё не загружено";
+
               private final String INTERSTITIAL_ID = "2132916";
               private final String REWARDED_ID = "2132919";
           
