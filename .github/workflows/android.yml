@@ -170,6 +170,8 @@ jobs:
           import com.my.target.common.models.IAdLoadingError;
           import com.my.target.ads.Reward;
 
+          import com.my.target.common.MyTargetConfig;
+          import com.my.target.common.MyTargetManager;
           
           public class MainActivity extends Activity {
               private WebView webView;
@@ -186,6 +188,12 @@ jobs:
                   super.onCreate(savedInstanceState);
               com.my.target.common.MyTargetManager.setDebugMode(true);
           
+              MyTargetConfig myTargetConfig = new MyTargetConfig.Builder()
+                  .withTestDevices("d5738d5b-3141-4dcc-ad91-aa6bc6996ee2")
+                  .build();
+              
+              MyTargetManager.setSdkConfig(myTargetConfig);
+
                   getWindow().setStatusBarColor(Color.rgb(247, 241, 229));
                   getWindow().setNavigationBarColor(Color.rgb(247, 241, 229));
           
