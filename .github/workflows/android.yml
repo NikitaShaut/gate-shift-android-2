@@ -174,6 +174,8 @@ jobs:
           public class MainActivity extends Activity {
               private WebView webView;
               private InterstitialAd interstitialAd;
+              private boolean interstitialLoaded = false;
+              private boolean interstitialRetryScheduled = false;
               private RewardedAd rewardedAd;
               private boolean rewardEarned = false;
               private String lastRewardError = "Видео ещё не загружено";
@@ -218,47 +220,86 @@ jobs:
                   loadRewarded();
               }
           
-              private void loadInterstitial() {
-                  interstitialAd = new InterstitialAd(
-                      Integer.parseInt(INTERSTITIAL_ID), this
-                  );
-          
-                  interstitialAd.setListener(new InterstitialAd.InterstitialAdListener() {
-                      @Override
-                      public void onLoad(InterstitialAd ad) {}
-          
-                      @Override
-                      public void onNoAd(IAdLoadingError error, InterstitialAd ad) {
-                          interstitialAd = null;
-                      }
-          
-                      @Override
-                      public void onClick(InterstitialAd ad) {}
-          
-                      @Override
-                      public void onFailedToShow(InterstitialAd ad) {
-                          interstitialAd = null;
-                          runOnUiThread(() -> {
-                              callJs("onInterstitialClosed()");
-                              loadInterstitial();
-                          });
-                      }
-                      
-                      @Override
-                      public void onDisplay(InterstitialAd ad) {}
-          
-                      @Override
-                      public void onDismiss(InterstitialAd ad) {
-                          interstitialAd = null;
-                          runOnUiThread(() -> {
-                              callJs("onInterstitialClosed()");
-                              loadInterstitial();
-                          });
-                      }
-          
-                      @Override
-                      public void onVideoCompleted(InterstitialAd ad) {}
-                  });
+              private void scheduleInterstitialRetry() {
+    if (interstitialRetryScheduled) return;
+    interstitialRetryScheduled = true;
+
+    new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
+        interstitialRetryScheduled = false;
+        loadInterstitial();
+    }, 15000);
+}
+
+private void loadInterstitial() {
+    if (interstitialAd != null && interstitialLoaded) return;
+
+    interstitialLoaded = false;
+
+    InterstitialAd ad = new InterstitialAd(
+        Integer.parseInt(INTERSTITIAL_ID), this
+    );
+    interstitialAd = ad;
+
+    ad.setListener(new InterstitialAd.InterstitialAdListener() {
+        @Override
+        public void onLoad(InterstitialAd loadedAd) {
+            if (interstitialAd == ad) {
+                interstitialLoaded = true;
+                android.util.Log.d("VK_ADS", "INTERSTITIAL: onLoad");
+            }
+        }
+
+        @Override
+        public void onNoAd(IAdLoadingError error, InterstitialAd failedAd) {
+            if (interstitialAd == ad) {
+                interstitialAd = null;
+                interstitialLoaded = false;
+            }
+            android.util.Log.e("VK_ADS", "INTERSTITIAL: onNoAd: " + error);
+            scheduleInterstitialRetry();
+        }
+
+        @Override
+        public void onClick(InterstitialAd clickedAd) {}
+
+        @Override
+        public void onFailedToShow(InterstitialAd failedAd) {
+            if (interstitialAd == ad) {
+                interstitialAd = null;
+                interstitialLoaded = false;
+            }
+            android.util.Log.e("VK_ADS", "INTERSTITIAL: onFailedToShow");
+            runOnUiThread(() -> {
+                callJs("onInterstitialClosed()");
+                loadInterstitial();
+            });
+        }
+
+        @Override
+        public void onDisplay(InterstitialAd displayedAd) {
+            android.util.Log.d("VK_ADS", "INTERSTITIAL: onDisplay");
+        }
+
+        @Override
+        public void onDismiss(InterstitialAd dismissedAd) {
+            if (interstitialAd == ad) {
+                interstitialAd = null;
+                interstitialLoaded = false;
+            }
+            android.util.Log.d("VK_ADS", "INTERSTITIAL: onDismiss");
+            runOnUiThread(() -> {
+                callJs("onInterstitialClosed()");
+                loadInterstitial();
+            });
+        }
+
+        @Override
+        public void onVideoCompleted(InterstitialAd completedAd) {}
+    });
+
+    android.util.Log.d("VK_ADS", "INTERSTITIAL: load request");
+    ad.load();
+}
           
                   interstitialAd.load();
               }
@@ -338,16 +379,18 @@ jobs:
               }
           
               public class AdsBridge {
-                  @JavascriptInterface
-                  public void showInterstitial() {
-                      runOnUiThread(() -> {
-                          if (interstitialAd != null) {
-                              interstitialAd.show();
-                          } else {
-                              callJs("onInterstitialClosed()");
-                          }
-                      });
-                  }
+               @JavascriptInterface
+public void showInterstitial() {
+    runOnUiThread(() -> {
+        if (interstitialAd != null) {
+            interstitialAd.show();
+        } else {
+            android.util.Log.e("VK_ADS", "INTERSTITIAL: ad is null, reloading");
+            callJs("onInterstitialClosed()");
+            loadInterstitial();
+        }
+    });
+}
           
                   @JavascriptInterface
                   public void showRewarded() {
