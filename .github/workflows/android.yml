@@ -220,88 +220,85 @@ jobs:
                   loadRewarded();
               }
           
-              private void scheduleInterstitialRetry() {
-    if (interstitialRetryScheduled) return;
-    interstitialRetryScheduled = true;
+                            private void scheduleInterstitialRetry() {
+                  if (interstitialRetryScheduled) return;
+                  interstitialRetryScheduled = true;
 
-    new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
-        interstitialRetryScheduled = false;
-        loadInterstitial();
-    }, 15000);
-}
+                  new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
+                      interstitialRetryScheduled = false;
+                      loadInterstitial();
+                  }, 15000);
+              }
 
-private void loadInterstitial() {
-    if (interstitialAd != null && interstitialLoaded) return;
+              private void loadInterstitial() {
+                  if (interstitialAd != null && interstitialLoaded) return;
 
-    interstitialLoaded = false;
+                  interstitialLoaded = false;
 
-    InterstitialAd ad = new InterstitialAd(
-        Integer.parseInt(INTERSTITIAL_ID), this
-    );
-    interstitialAd = ad;
+                  InterstitialAd ad = new InterstitialAd(
+                      Integer.parseInt(INTERSTITIAL_ID), this
+                  );
+                  interstitialAd = ad;
 
-    ad.setListener(new InterstitialAd.InterstitialAdListener() {
-        @Override
-        public void onLoad(InterstitialAd loadedAd) {
-            if (interstitialAd == ad) {
-                interstitialLoaded = true;
-                android.util.Log.d("VK_ADS", "INTERSTITIAL: onLoad");
-            }
-        }
+                  ad.setListener(new InterstitialAd.InterstitialAdListener() {
+                      @Override
+                      public void onLoad(InterstitialAd loadedAd) {
+                          if (interstitialAd == ad) {
+                              interstitialLoaded = true;
+                              android.util.Log.d("VK_ADS", "INTERSTITIAL: onLoad");
+                          }
+                      }
 
-        @Override
-        public void onNoAd(IAdLoadingError error, InterstitialAd failedAd) {
-            if (interstitialAd == ad) {
-                interstitialAd = null;
-                interstitialLoaded = false;
-            }
-            android.util.Log.e("VK_ADS", "INTERSTITIAL: onNoAd: " + error);
-            scheduleInterstitialRetry();
-        }
+                      @Override
+                      public void onNoAd(IAdLoadingError error, InterstitialAd failedAd) {
+                          if (interstitialAd == ad) {
+                              interstitialAd = null;
+                              interstitialLoaded = false;
+                          }
+                          android.util.Log.e("VK_ADS", "INTERSTITIAL: onNoAd: " + error);
+                          scheduleInterstitialRetry();
+                      }
 
-        @Override
-        public void onClick(InterstitialAd clickedAd) {}
+                      @Override
+                      public void onClick(InterstitialAd clickedAd) {}
 
-        @Override
-        public void onFailedToShow(InterstitialAd failedAd) {
-            if (interstitialAd == ad) {
-                interstitialAd = null;
-                interstitialLoaded = false;
-            }
-            android.util.Log.e("VK_ADS", "INTERSTITIAL: onFailedToShow");
-            runOnUiThread(() -> {
-                callJs("onInterstitialClosed()");
-                loadInterstitial();
-            });
-        }
+                      @Override
+                      public void onFailedToShow(InterstitialAd failedAd) {
+                          if (interstitialAd == ad) {
+                              interstitialAd = null;
+                              interstitialLoaded = false;
+                          }
+                          android.util.Log.e("VK_ADS", "INTERSTITIAL: onFailedToShow");
+                          runOnUiThread(() -> {
+                              callJs("onInterstitialClosed()");
+                              loadInterstitial();
+                          });
+                      }
 
-        @Override
-        public void onDisplay(InterstitialAd displayedAd) {
-            android.util.Log.d("VK_ADS", "INTERSTITIAL: onDisplay");
-        }
+                      @Override
+                      public void onDisplay(InterstitialAd displayedAd) {
+                          android.util.Log.d("VK_ADS", "INTERSTITIAL: onDisplay");
+                      }
 
-        @Override
-        public void onDismiss(InterstitialAd dismissedAd) {
-            if (interstitialAd == ad) {
-                interstitialAd = null;
-                interstitialLoaded = false;
-            }
-            android.util.Log.d("VK_ADS", "INTERSTITIAL: onDismiss");
-            runOnUiThread(() -> {
-                callJs("onInterstitialClosed()");
-                loadInterstitial();
-            });
-        }
+                      @Override
+                      public void onDismiss(InterstitialAd dismissedAd) {
+                          if (interstitialAd == ad) {
+                              interstitialAd = null;
+                              interstitialLoaded = false;
+                          }
+                          android.util.Log.d("VK_ADS", "INTERSTITIAL: onDismiss");
+                          runOnUiThread(() -> {
+                              callJs("onInterstitialClosed()");
+                              loadInterstitial();
+                          });
+                      }
 
-        @Override
-        public void onVideoCompleted(InterstitialAd completedAd) {}
-    });
+                      @Override
+                      public void onVideoCompleted(InterstitialAd completedAd) {}
+                  });
 
-    android.util.Log.d("VK_ADS", "INTERSTITIAL: load request");
-    ad.load();
-}
-          
-                  interstitialAd.load();
+                  android.util.Log.d("VK_ADS", "INTERSTITIAL: load request");
+                  ad.load();
               }
           
               
