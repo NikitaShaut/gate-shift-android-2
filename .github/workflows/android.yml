@@ -304,6 +304,7 @@ jobs:
                         public void onReward(Reward reward, RewardedAd ad) {
                             rewardEarned = true;
                         }
+              });
           
                   rewardedAd.load();
               }
