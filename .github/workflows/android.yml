@@ -170,10 +170,6 @@ jobs:
           import com.my.target.common.models.IAdLoadingError;
           import com.my.target.ads.Reward;
 
-          import com.my.target.common.MyTargetManager;
-          import android.app.AlertDialog;
-          import java.io.BufferedReader;
-          import java.io.InputStreamReader;
           
           public class MainActivity extends Activity {
               private WebView webView;
