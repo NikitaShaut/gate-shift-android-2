@@ -263,111 +263,72 @@ jobs:
                   interstitialAd.load();
               }
           
+              
               private void loadRewarded() {
                   rewardedAd = new RewardedAd(Integer.parseInt(REWARDED_ID), this);
-          
+
                   rewardedAd.setListener(new RewardedAd.RewardedAdListener() {
                       @Override
-                      rewardedAd.setListener(new RewardedAd.RewardedAdListener() {
-    @Override
-    public void onLoad(RewardedAd ad) {
-        android.util.Log.d("VK_ADS", "REWARDED: onLoad");
-    }
+                      public void onLoad(RewardedAd ad) {
+                          android.util.Log.d("VK_ADS", "REWARDED: onLoad");
+                      }
 
-    @Override
-    public void onNoAd(IAdLoadingError error, RewardedAd ad) {
-        rewardedAd = null;
-        lastRewardError = String.valueOf(error);
-        android.util.Log.e("VK_ADS", "REWARDED: onNoAd: " + error);
-    }
-
-    @Override
-    public void onClick(RewardedAd ad) {
-        android.util.Log.d("VK_ADS", "REWARDED: onClick");
-    }
-
-    @Override
-    public void onFailedToShow(RewardedAd ad) {
-        android.util.Log.e("VK_ADS", "REWARDED: onFailedToShow");
-        rewardedAd = null;
-        callJs("onRewardAdClosed()");
-        loadRewarded();
-    }
-
-    @Override
-    public void onDisplay(RewardedAd ad) {
-        android.util.Log.d("VK_ADS", "REWARDED: onDisplay");
-    }
-
-    @Override
-    public void onDismiss(RewardedAd ad) {
-        android.util.Log.d("VK_ADS", "REWARDED: onDismiss, earned=" + rewardEarned);
-
-        if (rewardEarned) {
-            callJs("onRewardAdCompleted()");
-        } else {
-            callJs("onRewardAdClosed()");
-        }
-
-        rewardedAd = null;
-        loadRewarded();
-    }
-
-    @Override
-    public void onVideoCompleted(RewardedAd ad) {
-        android.util.Log.d("VK_ADS", "REWARDED: onVideoCompleted");
-    }
-
-    @Override
-    public void onReward(Reward reward, RewardedAd ad) {
-        android.util.Log.d("VK_ADS", "REWARDED: onReward");
-        rewardEarned = true;
-    }
-});
-          
                       @Override
                       public void onNoAd(IAdLoadingError error, RewardedAd ad) {
                           rewardedAd = null;
-                            lastRewardError = String.valueOf(error);
-                            android.util.Log.e("VK_ADS", "Rewarded onNoAd: " + lastRewardError);
+                          lastRewardError = String.valueOf(error);
+                          android.util.Log.e("VK_ADS", "REWARDED: onNoAd: " + error);
                       }
-          
+
                       @Override
-                      public void onClick(RewardedAd ad) {}
-          
+                      public void onClick(RewardedAd ad) {
+                          android.util.Log.d("VK_ADS", "REWARDED: onClick");
+                      }
+
                       @Override
                       public void onFailedToShow(RewardedAd ad) {
+                          android.util.Log.e("VK_ADS", "REWARDED: onFailedToShow");
                           rewardedAd = null;
                           runOnUiThread(() -> {
                               callJs("onRewardAdClosed()");
                               loadRewarded();
                           });
                       }
-          
+
                       @Override
-                      public void onDisplay(RewardedAd ad) {}
-          
+                      public void onDisplay(RewardedAd ad) {
+                          android.util.Log.d("VK_ADS", "REWARDED: onDisplay");
+                      }
+
                       @Override
-                        public void onDismiss(RewardedAd ad) {
-                            rewardedAd = null;
-                            runOnUiThread(() -> {
-                                if (rewardEarned) {
-                                    callJs("onRewardAdCompleted()");
-                                } else {
-                                    callJs("onRewardAdClosed()");
-                                }
-                                loadRewarded();
-                            });
-                        }
-                        
-                        @Override
-                        public void onReward(Reward reward, RewardedAd ad) {
-                            rewardEarned = true;
-                        }
-              });
-          
+                      public void onDismiss(RewardedAd ad) {
+                          android.util.Log.d("VK_ADS", "REWARDED: onDismiss, earned=" + rewardEarned);
+                          runOnUiThread(() -> {
+                              if (rewardEarned) {
+                                  callJs("onRewardAdCompleted()");
+                              } else {
+                                  callJs("onRewardAdClosed()");
+                              }
+                              rewardedAd = null;
+                              loadRewarded();
+                          });
+                      }
+
+                      @Override
+                      public void onVideoCompleted(RewardedAd ad) {
+                          android.util.Log.d("VK_ADS", "REWARDED: onVideoCompleted");
+                      }
+
+                      @Override
+                      public void onReward(Reward reward, RewardedAd ad) {
+                          android.util.Log.d("VK_ADS", "REWARDED: onReward");
+                          rewardEarned = true;
+                      }
+                  });
+
                   rewardedAd.load();
               }
+
           
               private void callJs(String script) {
                   if (webView != null) {
