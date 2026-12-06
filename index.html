@@ -1274,9 +1274,17 @@ body.dark-theme .achievement-card.unlocked {
 
                     <button class="primary play-button" id="playBtn">
                         <span>НАЧАТЬ ИГРУ</span>
-                                <span class="play-arrow" aria-hidden="true">
-                        <span></span>
-                    </span>
+                        <span class="play-arrow" aria-hidden="true">
+                            <span></span>
+                        </span>
+                    </button>
+
+                    <div id="homeLives" style="margin-top:14px; text-align:center; font-weight:800; letter-spacing:1px;">
+                        ❤️ ЖИЗНИ: 5 / 5
+                    </div>
+
+                    <button class="secondary" id="lifeAdButton" style="width:100%; margin-top:10px;">
+                        📺 ВОССТАНОВИТЬ 1 ЖИЗНЬ
                     </button>
 
                             </div>
@@ -2911,6 +2919,11 @@ return {
             1,
             Number(localStorage.getItem('gateShiftUnlocked') || 1)
         );
+                const MAX_LIVES = 5;
+
+        let lives = Math.max(0, Math.min(MAX_LIVES,
+            Number(localStorage.getItem('gateShiftLives') ?? MAX_LIVES)
+        ));
 
         let level = 1;
         let boardSize = 6;
@@ -2992,10 +3005,15 @@ function failLevel() {
     levelFailed = true;
     stopTimer();
 
+    lives = Math.max(0, lives - 1);
+    localStorage.setItem('gateShiftLives', String(lives));
+    updateHome();
+
     $('modalEyebrow').textContent = 'TIME IS UP';
     $('modalTitle').textContent = 'Время вышло!';
-    $('modalText').textContent =
-        'Не успел вывести все блоки. Попробуй ещё раз!';
+    $('modalText').textContent = lives > 0
+        ? 'Не успел вывести все блоки. Потеряна 1 жизнь. Осталось: ' + lives + '.'
+        : 'Жизни закончились. Вернись в меню и восстанови жизнь за рекламу.';
 
     $('modalNext').textContent = 'ПОПРОБОВАТЬ СНОВА ↻';
     $('rewardAdButton').style.display = 'block';
@@ -3075,6 +3093,16 @@ function updateHome() {
     $('statsNextLevel').textContent = unlocked;
 
     updateAchievements(completed);
+        $('homeLives').textContent = '❤️ ЖИЗНИ: ' + lives + ' / ' + MAX_LIVES;
+
+    $('lifeAdButton').disabled = lives >= MAX_LIVES;
+    $('lifeAdButton').textContent = lives >= MAX_LIVES
+        ? '❤️ ВСЕ ЖИЗНИ ВОССТАНОВЛЕНЫ'
+        : '📺 ВОССТАНОВИТЬ 1 ЖИЗНЬ';
+
+    $('playBtn').disabled = lives <= 0;
+    $('playBtn').style.opacity = lives <= 0 ? '0.5' : '1';
+    $('playBtn').style.cursor = lives <= 0 ? 'not-allowed' : 'pointer';
 
 }
         
@@ -3280,6 +3308,11 @@ if (number === 126) {
 
                         if (number < 1) {
                 number = 1;
+            }
+                        if (lives <= 0) {
+                updateHome();
+                show('home');
+                return;
             }
             
             level = number;
@@ -4169,6 +4202,8 @@ $('resetProgressBtn').onclick = () => {
     if (!confirmed) return;
 
     unlocked = 1;
+    lives = MAX_LIVES;
+    localStorage.setItem('gateShiftLives', String(lives));
 
     localStorage.setItem('gateShiftUnlocked', 1);
 
@@ -4291,7 +4326,21 @@ $('vibrationToggle').onclick = () => {
 updateVibrationButton();
 
         $('playBtn').onclick = () => {
+            if (lives <= 0) {
+                updateHome();
+                return;
+            }
             startLevel(unlocked);
+        };
+
+        $('lifeAdButton').onclick = () => {
+            if (lives >= MAX_LIVES) return;
+
+            if (window.AndroidAds) {
+                $('lifeAdButton').disabled = true;
+                $('lifeAdButton').textContent = 'ЗАГРУЗКА РЕКЛАМЫ...';
+                window.AndroidAds.showRewardedForLife();
+            }
         };
 
           $('exitGame').onclick = () => {
@@ -4307,7 +4356,11 @@ updateVibrationButton();
       
 $('modalNext').onclick = () => {
 
-    if (levelFailed) {
+        if (levelFailed) {
+        if (lives <= 0) {
+            $('modalText').textContent = 'Жизни закончились. Перейди в меню и восстанови жизнь за рекламу.';
+            return;
+        }
         startLevel(level);
     } else {
         // Межуровневая реклама после 20-го уровня
@@ -4331,6 +4384,12 @@ $('rewardAdButton').onclick = () => {
 
 window.onRewardAdCompleted = () => {
     levelFailed = false;
+
+    // Возвращаем жизнь, потраченную на этот проигрыш
+    lives = Math.min(MAX_LIVES, lives + 1);
+    localStorage.setItem('gateShiftLives', String(lives));
+    updateHome();
+
     timeLeft += 60;
     timerEndAt = Date.now() + timeLeft * 1000;
 
@@ -4338,9 +4397,23 @@ window.onRewardAdCompleted = () => {
     $('rewardAdButton').style.display = 'none';
     $('rewardAdButton').disabled = false;
     $('rewardAdButton').textContent = '📺 +60 СЕКУНД ЗА ВИДЕО';
+    $('lifeAdButton').disabled = false;
+    $('lifeAdButton').textContent = 'РЕКЛАМА ПОКА НЕДОСТУПНА';
 
     updateTimer();
     timerInterval = setInterval(updateTimer, 250);
+};
+
+window.onLifeRewardCompleted = () => {
+    lives = Math.min(MAX_LIVES, lives + 1);
+    localStorage.setItem('gateShiftLives', String(lives));
+
+    updateHome();
+
+    $('lifeAdButton').disabled = lives >= MAX_LIVES;
+    $('lifeAdButton').textContent = lives >= MAX_LIVES
+        ? '❤️ ВСЕ ЖИЗНИ ВОССТАНОВЛЕНЫ'
+        : '📺 ВОССТАНОВИТЬ 1 ЖИЗНЬ';
 };
 
 window.onRewardAdClosed = () => {
