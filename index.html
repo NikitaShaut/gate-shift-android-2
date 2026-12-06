@@ -4397,8 +4397,7 @@ window.onRewardAdCompleted = () => {
     $('rewardAdButton').style.display = 'none';
     $('rewardAdButton').disabled = false;
     $('rewardAdButton').textContent = '📺 +60 СЕКУНД ЗА ВИДЕО';
-    $('lifeAdButton').disabled = false;
-    $('lifeAdButton').textContent = 'РЕКЛАМА ПОКА НЕДОСТУПНА';
+
 
     updateTimer();
     timerInterval = setInterval(updateTimer, 250);
@@ -4419,8 +4418,12 @@ window.onLifeRewardCompleted = () => {
 window.onRewardAdClosed = () => {
     $('rewardAdButton').disabled = false;
     $('rewardAdButton').textContent = '📺 +60 СЕКУНД ЗА ВИДЕО';
-};
 
+    $('lifeAdButton').disabled = lives >= MAX_LIVES;
+    $('lifeAdButton').textContent = lives >= MAX_LIVES
+        ? '❤️ ВСЕ ЖИЗНИ ВОССТАНОВЛЕНЫ'
+        : '📺 ВОССТАНОВИТЬ 1 ЖИЗНЬ';
+};
 window.onRewardAdUnavailable = () => {
     $('rewardAdButton').disabled = false;
     $('rewardAdButton').textContent = 'РЕКЛАМА ПОКА НЕДОСТУПНА';
