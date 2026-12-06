@@ -4427,6 +4427,11 @@ window.onRewardAdClosed = () => {
 window.onRewardAdUnavailable = () => {
     $('rewardAdButton').disabled = false;
     $('rewardAdButton').textContent = 'РЕКЛАМА ПОКА НЕДОСТУПНА';
+
+    $('lifeAdButton').disabled = lives >= MAX_LIVES;
+    $('lifeAdButton').textContent = lives >= MAX_LIVES
+        ? '❤️ ВСЕ ЖИЗНИ ВОССТАНОВЛЕНЫ'
+        : '📺 ВОССТАНОВИТЬ 1 ЖИЗНЬ';
 };
 
 window.onRewardAdError = (message) => {
