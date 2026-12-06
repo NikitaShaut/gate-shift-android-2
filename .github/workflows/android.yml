@@ -89,7 +89,7 @@ jobs:
           }
           EOF
 
-          cat > app/build.gradle <<'EOF'
+                    cat > app/build.gradle <<'EOF'
           plugins {
               id 'com.android.application'
           }
@@ -104,6 +104,22 @@ jobs:
                   targetSdk 34
                   versionCode 1
                   versionName '1.0.0'
+              }
+
+              signingConfigs {
+                  release {
+                      storeFile rootProject.file("signing/gateshift-release.jks")
+                      storePassword System.getenv("KEYSTORE_PASSWORD")
+                      keyAlias "gateshift"
+                      keyPassword System.getenv("KEY_PASSWORD")
+                  }
+              }
+
+              buildTypes {
+                  release {
+                      signingConfig signingConfigs.release
+                      minifyEnabled false
+                  }
               }
           }
 
@@ -187,7 +203,7 @@ jobs:
               @Override
               protected void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
-                  com.my.target.common.MyTargetManager.setDebugMode(true);
+                  
 
                   getWindow().setStatusBarColor(Color.rgb(247, 241, 229));
                   getWindow().setNavigationBarColor(Color.rgb(247, 241, 229));
@@ -442,11 +458,24 @@ jobs:
           }
           EOF
 
-      - name: Build APK
-        run: gradle assembleDebug --no-daemon
+      - name: Check signing files
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          test -f signing/gateshift-release.jks
+          test -n "$KEYSTORE_PASSWORD"
+          test -n "$KEY_PASSWORD"
+          echo "Signing files and secrets are present"
 
-      - name: Upload APK
+      - name: Build Release APK
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: gradle assembleRelease --no-daemon
+
+      - name: Upload Release APK
         uses: actions/upload-artifact@v4
         with:
-          name: GATE-SHIFT-Android
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: GATE-SHIFT-Release
+          path: app/build/outputs/apk/release/app-release.apk
