@@ -191,6 +191,13 @@
     font-size: 12px;
 }
 
+.life-menu-timer {
+    font-size: 13px;
+    font-weight: 800;
+    margin-bottom: 12px;
+    color: var(--orange);
+}
+
 #lifeAdButton {
     width: 100%;
 }
@@ -1299,6 +1306,9 @@ body.dark-theme .achievement-card.unlocked {
         <div class="life-menu" id="lifeMenu" hidden>
             <div class="life-menu-title">Дополнительная жизнь</div>
             <div class="life-menu-note">Посмотри рекламу и получи 1 жизнь.</div>
+            <div class="life-menu-timer" id="lifeTimer">
+                Следующая жизнь через 15:00
+            </div>
             <button class="secondary" id="lifeAdButton">
                 📺 ВОССТАНОВИТЬ 1 ЖИЗНЬ
             </button>
@@ -2991,6 +3001,66 @@ return {
         let lives = Math.max(0, Math.min(MAX_LIVES,
             Number(localStorage.getItem('gateShiftLives') ?? MAX_LIVES)
         ));
+        
+        const LIFE_REGEN_INTERVAL = 15 * 60 * 1000;
+
+let nextLifeAt = Number(
+    localStorage.getItem('gateShiftNextLifeAt') || 0
+);
+
+function updateLifeRegen() {
+    const now = Date.now();
+
+    if (lives >= MAX_LIVES) {
+        lives = MAX_LIVES;
+        nextLifeAt = 0;
+        localStorage.removeItem('gateShiftNextLifeAt');
+    } else {
+        if (!nextLifeAt) {
+            nextLifeAt = now + LIFE_REGEN_INTERVAL;
+        }
+
+        while (now >= nextLifeAt && lives < MAX_LIVES) {
+            lives++;
+            nextLifeAt += LIFE_REGEN_INTERVAL;
+        }
+
+        if (lives >= MAX_LIVES) {
+            nextLifeAt = 0;
+            localStorage.removeItem('gateShiftNextLifeAt');
+        } else {
+            localStorage.setItem(
+                'gateShiftNextLifeAt',
+                String(nextLifeAt)
+            );
+        }
+    }
+
+    localStorage.setItem('gateShiftLives', String(lives));
+
+    $('homeLives').textContent = lives + '/' + MAX_LIVES;
+
+    $('lifeAdButton').disabled = lives >= MAX_LIVES;
+    $('lifeAdButton').textContent = lives >= MAX_LIVES
+        ? '❤️ ВСЕ ЖИЗНИ ВОССТАНОВЛЕНЫ'
+        : '📺 ВОССТАНОВИТЬ 1 ЖИЗНЬ';
+
+    $('playBtn').disabled = lives <= 0;
+    $('playBtn').style.opacity = lives <= 0 ? '0.5' : '1';
+    $('playBtn').style.cursor = lives <= 0 ? 'not-allowed' : 'pointer';
+
+    if (lives >= MAX_LIVES) {
+        $('lifeTimer').textContent = 'Все жизни восстановлены';
+    } else {
+        const remaining = Math.max(0, nextLifeAt - now);
+        const minutes = Math.floor(remaining / 60000);
+        const seconds = Math.floor((remaining % 60000) / 1000);
+
+        $('lifeTimer').textContent =
+            'Следующая жизнь через ' +
+            minutes + ':' + String(seconds).padStart(2, '0');
+    }
+}
 
         let level = 1;
         let boardSize = 6;
@@ -3160,16 +3230,7 @@ function updateHome() {
     $('statsNextLevel').textContent = unlocked;
 
     updateAchievements(completed);
-        $('homeLives').textContent = lives + '/' + MAX_LIVES;
-
-    $('lifeAdButton').disabled = lives >= MAX_LIVES;
-    $('lifeAdButton').textContent = lives >= MAX_LIVES
-        ? '❤️ ВСЕ ЖИЗНИ ВОССТАНОВЛЕНЫ'
-        : '📺 ВОССТАНОВИТЬ 1 ЖИЗНЬ';
-
-    $('playBtn').disabled = lives <= 0;
-    $('playBtn').style.opacity = lives <= 0 ? '0.5' : '1';
-    $('playBtn').style.cursor = lives <= 0 ? 'not-allowed' : 'pointer';
+    updateLifeRegen();
 
 }
         
@@ -4521,7 +4582,7 @@ window.onRewardAdError = (message) => {
         /* ПЕРВЫЙ ЗАПУСК */
 
         updateHome();
-
+        setInterval(updateLifeRegen, 1000);
     </script>
 
 </body>
