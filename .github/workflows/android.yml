@@ -178,6 +178,7 @@ jobs:
               private boolean interstitialRetryScheduled = false;
               private RewardedAd rewardedAd;
               private boolean rewardEarned = false;
+              private String pendingRewardType = "time";
               private String lastRewardError = "Видео ещё не загружено";
 
               private final String INTERSTITIAL_ID = "2132916";
@@ -343,14 +344,19 @@ jobs:
                           android.util.Log.d("VK_ADS", "REWARDED: onDismiss, waiting for reward callback");
 
                           new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
-                              if (rewardEarned) {
-                                  android.util.Log.d("VK_ADS", "REWARDED: reward confirmed");
-                                  callJs("onRewardAdCompleted()");
+                          if (rewardEarned) {
+                              android.util.Log.d("VK_ADS", "REWARDED: reward confirmed");
+                          
+                              if ("life".equals(pendingRewardType)) {
+                                  callJs("onLifeRewardCompleted()");
                               } else {
+                                  callJs("onRewardAdCompleted()");
+                              }
+                          } else {
                                   android.util.Log.d("VK_ADS", "REWARDED: closed without reward");
                                   callJs("onRewardAdClosed()");
                               }
-
+                              pendingRewardType = "time";
                               rewardedAd = null;
                               loadRewarded();
                           }, 500);
@@ -389,18 +395,32 @@ jobs:
                       });
                   }
           
-                  @JavascriptInterface
-                  public void showRewarded() {
-                      runOnUiThread(() -> {
-                          if (rewardedAd != null) {
-                              rewardEarned = false;
-                              rewardedAd.show();
-                          } else {
-                                callJs("onRewardAdError(" + org.json.JSONObject.quote(lastRewardError) + ")");
-                                callJs("onRewardAdUnavailable()");
-                            }
-                      });
-                  }
+                @JavascriptInterface
+                public void showRewarded() {
+                    runOnUiThread(() -> {
+                        pendingRewardType = "time";
+                        showRewardedInternal();
+                    });
+                }
+                
+                @JavascriptInterface
+                public void showRewardedForLife() {
+                    runOnUiThread(() -> {
+                        pendingRewardType = "life";
+                        showRewardedInternal();
+                    });
+                }
+                
+                private void showRewardedInternal() {
+                    if (rewardedAd != null) {
+                        rewardEarned = false;
+                        rewardedAd.show();
+                    } else {
+                        callJs("onRewardAdError(" +
+                            org.json.JSONObject.quote(lastRewardError) + ")");
+                        callJs("onRewardAdUnavailable()");
+                    }
+                }
               }
           
               @Override
