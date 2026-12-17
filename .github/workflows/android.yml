@@ -1,4 +1,3 @@
-
 name: Build GATE SHIFT Android
 
 on:
@@ -57,12 +56,12 @@ jobs:
           cat > gradle.properties <<'EOF'
           android.useAndroidX=true
           EOF
+
           convert icon.JPG -resize 48x48 app/src/main/res/mipmap-mdpi/ic_launcher.png
           convert icon.JPG -resize 72x72 app/src/main/res/mipmap-hdpi/ic_launcher.png
           convert icon.JPG -resize 96x96 app/src/main/res/mipmap-xhdpi/ic_launcher.png
           convert icon.JPG -resize 144x144 app/src/main/res/mipmap-xxhdpi/ic_launcher.png
           convert icon.JPG -resize 192x192 app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
-
 
           cat > settings.gradle <<'EOF'
           pluginManagement {
@@ -77,6 +76,13 @@ jobs:
               repositories {
                   google()
                   mavenCentral()
+                  maven {
+                      url = uri("https://ads.maven.yandex.net/")
+                      content {
+                          includeGroup("com.yandex.android")
+                          includeGroupAndSubgroups("com.yandex.ads")
+                      }
+                  }
               }
           }
           rootProject.name = "GateShift"
@@ -89,7 +95,7 @@ jobs:
           }
           EOF
 
-                    cat > app/build.gradle <<'EOF'
+          cat > app/build.gradle <<'EOF'
           plugins {
               id 'com.android.application'
           }
@@ -124,7 +130,7 @@ jobs:
           }
 
           dependencies {
-              implementation 'com.my.target:mytarget-sdk:5.45.3'
+              implementation 'com.yandex.android:mobileads:8.8.0'
           }
           EOF
 
@@ -132,15 +138,14 @@ jobs:
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
               <uses-permission android:name="android.permission.INTERNET" />
               <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
               <application
                   android:theme="@style/AppTheme"
                   android:label="GATE SHIFT"
-                   android:icon="@mipmap/ic_launcher"
+                  android:icon="@mipmap/ic_launcher"
                   android:usesCleartextTraffic="false"
                   android:hardwareAccelerated="true">
-              <activity
-                  android:name="com.my.target.common.MyTargetActivity"
-                  android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|uiMode|screenSize|smallestScreenSize" />
+
                   <activity
                       android:name=".MainActivity"
                       android:exported="true"
@@ -169,9 +174,11 @@ jobs:
 
           cat > app/src/main/java/com/gateshift/app/MainActivity.java <<'EOF'
           package com.gateshift.app;
-          
+
           import android.app.Activity;
           import android.os.Bundle;
+          import android.os.Handler;
+          import android.os.Looper;
           import android.webkit.WebView;
           import android.webkit.WebViewClient;
           import android.webkit.WebChromeClient;
@@ -180,37 +187,54 @@ jobs:
           import android.view.View;
           import android.view.ViewGroup;
           import android.graphics.Color;
-          
-          import com.my.target.ads.InterstitialAd;
-          import com.my.target.ads.RewardedAd;
-          import com.my.target.common.models.IAdLoadingError;
-          import com.my.target.ads.Reward;
 
-          
+          import com.yandex.mobile.ads.common.AdError;
+          import com.yandex.mobile.ads.common.AdRequest;
+          import com.yandex.mobile.ads.common.AdRequestError;
+          import com.yandex.mobile.ads.common.ImpressionData;
+          import com.yandex.mobile.ads.interstitial.InterstitialAd;
+          import com.yandex.mobile.ads.interstitial.InterstitialAdEventListener;
+          import com.yandex.mobile.ads.interstitial.InterstitialAdLoadListener;
+          import com.yandex.mobile.ads.interstitial.InterstitialAdLoader;
+          import com.yandex.mobile.ads.rewarded.Reward;
+          import com.yandex.mobile.ads.rewarded.RewardedAd;
+          import com.yandex.mobile.ads.rewarded.RewardedAdEventListener;
+          import com.yandex.mobile.ads.rewarded.RewardedAdLoadListener;
+          import com.yandex.mobile.ads.rewarded.RewardedAdLoader;
+
           public class MainActivity extends Activity {
               private WebView webView;
+
+              private InterstitialAdLoader interstitialAdLoader;
               private InterstitialAd interstitialAd;
-              private boolean interstitialLoaded = false;
+              private boolean interstitialLoading = false;
               private boolean interstitialRetryScheduled = false;
+
+              private RewardedAdLoader rewardedAdLoader;
               private RewardedAd rewardedAd;
+              private boolean rewardedLoading = false;
+              private boolean rewardedShowing = false;
               private boolean rewardEarned = false;
+              private boolean rewardRetryScheduled = false;
               private String pendingRewardType = "time";
               private String lastRewardError = "Видео ещё не загружено";
 
-              private final String INTERSTITIAL_ID = "2132916";
-              private final String REWARDED_ID = "2132919";
-          
+              private final Handler mainHandler = new Handler(Looper.getMainLooper());
+
+              // Production ad unit IDs from the Yandex Advertising Network account.
+              private static final String INTERSTITIAL_ID = "R-M-20677567-1";
+              private static final String REWARDED_ID = "R-M-20677567-2";
+
               @Override
               protected void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
-                  
 
                   getWindow().setStatusBarColor(Color.rgb(247, 241, 229));
                   getWindow().setNavigationBarColor(Color.rgb(247, 241, 229));
-          
+
                   webView = new WebView(this);
                   webView.setBackgroundColor(Color.rgb(247, 241, 229));
-          
+
                   WebSettings settings = webView.getSettings();
                   settings.setJavaScriptEnabled(true);
                   settings.setDomStorageEnabled(true);
@@ -219,226 +243,267 @@ jobs:
                   settings.setSupportZoom(false);
                   settings.setBuiltInZoomControls(false);
                   settings.setDisplayZoomControls(false);
-          
+
                   webView.setWebViewClient(new WebViewClient());
                   webView.setWebChromeClient(new WebChromeClient());
                   webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
-          
                   webView.addJavascriptInterface(new AdsBridge(), "AndroidAds");
-          
+
                   setContentView(webView, new ViewGroup.LayoutParams(
                       ViewGroup.LayoutParams.MATCH_PARENT,
                       ViewGroup.LayoutParams.MATCH_PARENT
                   ));
-          
+
                   webView.loadUrl("file:///android_asset/index.html");
-          
+
+                  interstitialAdLoader = new InterstitialAdLoader(this);
+                  rewardedAdLoader = new RewardedAdLoader(this);
+
                   loadInterstitial();
                   loadRewarded();
               }
-          
-                            private void scheduleInterstitialRetry() {
-                  if (interstitialRetryScheduled) return;
-                  interstitialRetryScheduled = true;
-
-                  new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
-                      interstitialRetryScheduled = false;
-                      loadInterstitial();
-                  }, 15000);
-              }
 
               private void loadInterstitial() {
-                  if (interstitialAd != null && interstitialLoaded) return;
+                  if (interstitialAdLoader == null || interstitialLoading || interstitialAd != null) {
+                      return;
+                  }
 
-                  interstitialLoaded = false;
+                  interstitialLoading = true;
+                  AdRequest request = new AdRequest.Builder(INTERSTITIAL_ID).build();
 
-                  InterstitialAd ad = new InterstitialAd(
-                      Integer.parseInt(INTERSTITIAL_ID), this
-                  );
-                  interstitialAd = ad;
-
-                  ad.setListener(new InterstitialAd.InterstitialAdListener() {
+                  interstitialAdLoader.loadAd(request, new InterstitialAdLoadListener() {
                       @Override
-                      public void onLoad(InterstitialAd loadedAd) {
-                          if (interstitialAd == ad) {
-                              interstitialLoaded = true;
-                              android.util.Log.d("VK_ADS", "INTERSTITIAL: onLoad");
-                          }
+                      public void onAdLoaded(InterstitialAd ad) {
+                          interstitialLoading = false;
+                          interstitialRetryScheduled = false;
+                          interstitialAd = ad;
+                          android.util.Log.d("YANDEX_ADS", "INTERSTITIAL: loaded");
                       }
 
                       @Override
-                      public void onNoAd(IAdLoadingError error, InterstitialAd failedAd) {
-                          if (interstitialAd == ad) {
-                              interstitialAd = null;
-                              interstitialLoaded = false;
-                          }
-                          android.util.Log.e("VK_ADS", "INTERSTITIAL: onNoAd: " + error);
+                      public void onAdFailedToLoad(AdRequestError error) {
+                          interstitialLoading = false;
+                          android.util.Log.e("YANDEX_ADS", "INTERSTITIAL: load failed: " + error);
                           scheduleInterstitialRetry();
                       }
+                  });
+              }
 
-                      @Override
-                      public void onClick(InterstitialAd clickedAd) {}
+              private void scheduleInterstitialRetry() {
+                  if (interstitialRetryScheduled || isFinishing() || isDestroyed()) {
+                      return;
+                  }
 
+                  interstitialRetryScheduled = true;
+                  mainHandler.postDelayed(() -> {
+                      interstitialRetryScheduled = false;
+                      loadInterstitial();
+                  }, 30000);
+              }
+
+              private void showInterstitial() {
+                  if (interstitialAd == null) {
+                      android.util.Log.w("YANDEX_ADS", "INTERSTITIAL: not ready");
+                      callJs("onInterstitialClosed()");
+                      loadInterstitial();
+                      return;
+                  }
+
+                  final InterstitialAd ad = interstitialAd;
+                  ad.setAdEventListener(new InterstitialAdEventListener() {
                       @Override
-                      public void onFailedToShow(InterstitialAd failedAd) {
-                          if (interstitialAd == ad) {
-                              interstitialAd = null;
-                              interstitialLoaded = false;
-                          }
-                          android.util.Log.e("VK_ADS", "INTERSTITIAL: onFailedToShow");
-                          runOnUiThread(() -> {
-                              callJs("onInterstitialClosed()");
-                              loadInterstitial();
-                          });
+                      public void onAdShown() {
+                          android.util.Log.d("YANDEX_ADS", "INTERSTITIAL: shown");
                       }
 
                       @Override
-                      public void onDisplay(InterstitialAd displayedAd) {
-                          android.util.Log.d("VK_ADS", "INTERSTITIAL: onDisplay");
+                      public void onAdFailedToShow(AdError error) {
+                          android.util.Log.e("YANDEX_ADS", "INTERSTITIAL: show failed: " + error);
+                          finishInterstitial(ad);
                       }
 
                       @Override
-                      public void onDismiss(InterstitialAd dismissedAd) {
-                          if (interstitialAd == ad) {
-                              interstitialAd = null;
-                              interstitialLoaded = false;
-                          }
-                          android.util.Log.d("VK_ADS", "INTERSTITIAL: onDismiss");
-                          runOnUiThread(() -> {
-                              callJs("onInterstitialClosed()");
-                              loadInterstitial();
-                          });
+                      public void onAdDismissed() {
+                          android.util.Log.d("YANDEX_ADS", "INTERSTITIAL: dismissed");
+                          finishInterstitial(ad);
                       }
 
                       @Override
-                      public void onVideoCompleted(InterstitialAd completedAd) {}
+                      public void onAdClicked() {
+                          android.util.Log.d("YANDEX_ADS", "INTERSTITIAL: clicked");
+                      }
+
+                      @Override
+                      public void onAdImpression(ImpressionData impressionData) {
+                          android.util.Log.d("YANDEX_ADS", "INTERSTITIAL: impression");
+                      }
                   });
 
-                  android.util.Log.d("VK_ADS", "INTERSTITIAL: load request");
-                  ad.load();
+                  ad.show(this);
               }
-          
-              
-              private void loadRewarded() {
-                  rewardedAd = new RewardedAd(Integer.parseInt(REWARDED_ID), this);
 
-                  rewardedAd.setListener(new RewardedAd.RewardedAdListener() {
+              private void finishInterstitial(InterstitialAd ad) {
+                  if (ad != null) {
+                      ad.setAdEventListener(null);
+                  }
+                  if (interstitialAd == ad) {
+                      interstitialAd = null;
+                  }
+
+                  callJs("onInterstitialClosed()");
+                  loadInterstitial();
+              }
+
+              private void loadRewarded() {
+                  if (rewardedAdLoader == null || rewardedLoading || rewardedAd != null) {
+                      return;
+                  }
+
+                  rewardedLoading = true;
+                  AdRequest request = new AdRequest.Builder(REWARDED_ID).build();
+
+                  rewardedAdLoader.loadAd(request, new RewardedAdLoadListener() {
                       @Override
-                      public void onLoad(RewardedAd ad) {
-                          android.util.Log.d("VK_ADS", "REWARDED: onLoad");
+                      public void onAdLoaded(RewardedAd ad) {
+                          rewardedLoading = false;
+                          rewardRetryScheduled = false;
+                          rewardedAd = ad;
+                          lastRewardError = "";
+                          android.util.Log.d("YANDEX_ADS", "REWARDED: loaded");
                       }
 
                       @Override
-                      public void onNoAd(IAdLoadingError error, RewardedAd ad) {
+                      public void onAdFailedToLoad(AdRequestError error) {
+                          rewardedLoading = false;
                           rewardedAd = null;
                           lastRewardError = String.valueOf(error);
-                          android.util.Log.e("VK_ADS", "REWARDED: onNoAd: " + error);
+                          android.util.Log.e("YANDEX_ADS", "REWARDED: load failed: " + error);
+                          scheduleRewardedRetry();
+                      }
+                  });
+              }
+
+              private void scheduleRewardedRetry() {
+                  if (rewardRetryScheduled || isFinishing() || isDestroyed()) {
+                      return;
+                  }
+
+                  rewardRetryScheduled = true;
+                  mainHandler.postDelayed(() -> {
+                      rewardRetryScheduled = false;
+                      loadRewarded();
+                  }, 30000);
+              }
+
+              private void showRewardedInternal() {
+                  if (rewardedAd == null || rewardedShowing) {
+                      String error = lastRewardError.isEmpty()
+                          ? "Видео ещё не загружено"
+                          : lastRewardError;
+                      callJs("onRewardAdError(" + org.json.JSONObject.quote(error) + ")");
+                      callJs("onRewardAdUnavailable()");
+                      loadRewarded();
+                      return;
+                  }
+
+                  final RewardedAd ad = rewardedAd;
+                  rewardEarned = false;
+                  rewardedShowing = true;
+
+                  ad.setAdEventListener(new RewardedAdEventListener() {
+                      @Override
+                      public void onAdShown() {
+                          android.util.Log.d("YANDEX_ADS", "REWARDED: shown");
                       }
 
                       @Override
-                      public void onClick(RewardedAd ad) {
-                          android.util.Log.d("VK_ADS", "REWARDED: onClick");
+                      public void onAdFailedToShow(AdError error) {
+                          android.util.Log.e("YANDEX_ADS", "REWARDED: show failed: " + error);
+                          finishRewarded(ad, false);
                       }
 
                       @Override
-                      public void onFailedToShow(RewardedAd ad) {
-                          android.util.Log.e("VK_ADS", "REWARDED: onFailedToShow");
-                          rewardedAd = null;
-                          runOnUiThread(() -> {
-                              callJs("onRewardAdClosed()");
-                              loadRewarded();
-                          });
+                      public void onAdDismissed() {
+                          android.util.Log.d("YANDEX_ADS", "REWARDED: dismissed");
+                          // Give the SDK reward callback a brief moment to arrive before deciding.
+                          mainHandler.postDelayed(() -> finishRewarded(ad, true), 250);
                       }
 
                       @Override
-                      public void onDisplay(RewardedAd ad) {
-                          android.util.Log.d("VK_ADS", "REWARDED: onDisplay");
+                      public void onAdClicked() {
+                          android.util.Log.d("YANDEX_ADS", "REWARDED: clicked");
                       }
-
-                                            @Override
-                      public void onDismiss(RewardedAd ad) {
-                          android.util.Log.d("VK_ADS", "REWARDED: onDismiss, waiting for reward callback");
-
-                          new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
-                          if (rewardEarned) {
-                              android.util.Log.d("VK_ADS", "REWARDED: reward confirmed");
-                          
-                              if ("life".equals(pendingRewardType)) {
-                                  callJs("onLifeRewardCompleted()");
-                              } else {
-                                  callJs("onRewardAdCompleted()");
-                              }
-                          } else {
-                                  android.util.Log.d("VK_ADS", "REWARDED: closed without reward");
-                                  callJs("onRewardAdClosed()");
-                              }
-                              pendingRewardType = "time";
-                              rewardedAd = null;
-                              loadRewarded();
-                          }, 500);
-                      }
-
-
 
                       @Override
-                      public void onReward(Reward reward, RewardedAd ad) {
-                          android.util.Log.d("VK_ADS", "REWARDED: onReward");
+                      public void onAdImpression(ImpressionData impressionData) {
+                          android.util.Log.d("YANDEX_ADS", "REWARDED: impression");
+                      }
+
+                      @Override
+                      public void onRewarded(Reward reward) {
+                          android.util.Log.d("YANDEX_ADS", "REWARDED: reward confirmed");
                           rewardEarned = true;
                       }
                   });
 
-                  rewardedAd.load();
+                  ad.show(this);
               }
 
-          
+              private void finishRewarded(RewardedAd ad, boolean wasDismissed) {
+                  if (ad != null) {
+                      ad.setAdEventListener(null);
+                  }
+
+                  if (rewardedAd == ad) {
+                      rewardedAd = null;
+                  }
+
+                  rewardedShowing = false;
+
+                  if (wasDismissed && rewardEarned) {
+                      if ("life".equals(pendingRewardType)) {
+                          callJs("onLifeRewardCompleted()");
+                      } else {
+                          callJs("onRewardAdCompleted()");
+                      }
+                  } else {
+                      callJs("onRewardAdClosed()");
+                  }
+
+                  pendingRewardType = "time";
+                  rewardEarned = false;
+                  loadRewarded();
+              }
+
               private void callJs(String script) {
                   if (webView != null) {
                       webView.post(() -> webView.evaluateJavascript(script, null));
                   }
               }
-          
+
               public class AdsBridge {
                   @JavascriptInterface
                   public void showInterstitial() {
+                      runOnUiThread(() -> MainActivity.this.showInterstitial());
+                  }
+
+                  @JavascriptInterface
+                  public void showRewarded() {
                       runOnUiThread(() -> {
-                          if (interstitialAd != null && interstitialLoaded) {
-                              interstitialAd.show();
-                          } else {
-                              android.util.Log.e("VK_ADS", "INTERSTITIAL: ad is null or not loaded, reloading");
-                              callJs("onInterstitialClosed()");
-                              loadInterstitial();
-                          }
+                          pendingRewardType = "time";
+                          MainActivity.this.showRewardedInternal();
                       });
                   }
-          
-                @JavascriptInterface
-                public void showRewarded() {
-                    runOnUiThread(() -> {
-                        pendingRewardType = "time";
-                        showRewardedInternal();
-                    });
-                }
-                
-                @JavascriptInterface
-                public void showRewardedForLife() {
-                    runOnUiThread(() -> {
-                        pendingRewardType = "life";
-                        showRewardedInternal();
-                    });
-                }
-                
-                private void showRewardedInternal() {
-                    if (rewardedAd != null) {
-                        rewardEarned = false;
-                        rewardedAd.show();
-                    } else {
-                        callJs("onRewardAdError(" +
-                            org.json.JSONObject.quote(lastRewardError) + ")");
-                        callJs("onRewardAdUnavailable()");
-                    }
-                }
+
+                  @JavascriptInterface
+                  public void showRewardedForLife() {
+                      runOnUiThread(() -> {
+                          pendingRewardType = "life";
+                          MainActivity.this.showRewardedInternal();
+                      });
+                  }
               }
-          
+
               @Override
               public void onBackPressed() {
                   if (webView != null && webView.canGoBack()) {
@@ -447,12 +512,29 @@ jobs:
                       super.onBackPressed();
                   }
               }
-          
+
               @Override
               protected void onDestroy() {
+                  mainHandler.removeCallbacksAndMessages(null);
+
+                  if (interstitialAd != null) {
+                      interstitialAd.setAdEventListener(null);
+                      interstitialAd = null;
+                  }
+
+                  if (rewardedAd != null) {
+                      rewardedAd.setAdEventListener(null);
+                      rewardedAd = null;
+                  }
+
+                  interstitialAdLoader = null;
+                  rewardedAdLoader = null;
+
                   if (webView != null) {
                       webView.destroy();
+                      webView = null;
                   }
+
                   super.onDestroy();
               }
           }
